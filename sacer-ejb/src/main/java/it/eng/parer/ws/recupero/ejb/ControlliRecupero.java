@@ -2095,7 +2095,8 @@ public class ControlliRecupero {
                     rispostaControlli.setrBoolean(true);
                 } else {
                     for (AplValParamApplicMulti valParamApplicMulti : listaCoppieValoriHsmUsername) {
-                        // Splitto il parametro: il primo valore sarà lul nome dell'ente, il secondo
+                        // Splitto il parametro: il primo valore sarà lul nome dell'ente, il
+                        // secondo
                         // il ruolo,
                         // il terzo il relevant document, il quarto l'agentID
                         String[] valori = valParamApplicMulti.getDsValoreParamApplic().split(",");

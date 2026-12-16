@@ -1281,7 +1281,8 @@ public class StrutTipiFascicoloAction extends StrutTipiFascicoloAbstractAction {
         // Id nullo, significa che il record è nuovo
         if (partenumeroFascicoloRowBean.getIdParteNumeroFascicolo() == null) {
             tbForCheck.add(partenumeroFascicoloRowBean);
-        } // altrimenti il record già esiste e va "sostituito" con quello modificato per i controlli
+        } // altrimenti il record già esiste e va "sostituito" con quello modificato per i
+          // controlli
         else {
             for (DecParteNumeroFascicoloRowBean rb : tbForCheck) {
                 if (rb.getIdParteNumeroFascicolo()
@@ -1520,7 +1521,7 @@ public class StrutTipiFascicoloAction extends StrutTipiFascicoloAbstractAction {
                         getForm().getMetadatiProfiloDetail().getTi_modello_xsd().getValue())) {
                     for (DecUsoModelloXsdFascRowBean row : ((DecUsoModelloXsdFascTableBean) getForm()
                             .getMetadatiProfiloFascicoloList().getTable())) {
-                        // MEV #27247: Eliminato il controllo sul campo “Standard”
+                        // MEV #27247: Eliminato il controllo sul campo “Standard�?
                         // (Solo un xsd di metadati di profilo fascicolo pu\u00F2 essere definito
                         // come standard) poiché
                         // questa informazione è vincolata dalla

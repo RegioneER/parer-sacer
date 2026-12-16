@@ -143,7 +143,8 @@ public class UnitaDocumentarieValidator extends TypeValidator {
             if ((result[1] != null || result[2] != null)
                     && ((BigDecimal) result[1]).compareTo((BigDecimal) result[2]) > 0) {
                 getMessageBox()
-                        .addError("Range di chiavi unità documentaria: Anno Da maggiore di Anno A");
+                        .addError(
+                                "Range di chiavi unità documentaria: Anno Da maggiore di Anno A");
             }
             if ((result[3] != null || result[4] != null)
                     && ((String) result[3]).compareTo((String) result[4]) > 0) {
@@ -315,7 +316,8 @@ public class UnitaDocumentarieValidator extends TypeValidator {
         if (finalNumeroDa != null && finalNumeroA != null
                 && finalNumeroDa.compareTo(finalNumeroA) > 0) {
             getMessageBox()
-                    .addError("Range di chiavi unità documentaria: Numero Da maggiore di Numero A");
+                    .addError(
+                            "Range di chiavi unità documentaria: Numero Da maggiore di Numero A");
             return null;
         }
 

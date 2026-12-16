@@ -1307,7 +1307,8 @@ public class StrutSerieAction extends StrutSerieAbstractAction {
                         false);
             }
 
-            // Se ho già un record con le regole di filtraggio, non mostro il bottone di inserimento
+            // Se ho già un record con le regole di filtraggio, non mostro il bottone di
+            // inserimento
             // N.B.: non viene effettuato nessun controllo circa la natura del tipo filtro, al
             // momento non necessario
             if (registroRegoleFiltraggioList.getTable().isEmpty()) {
@@ -4389,7 +4390,9 @@ public class StrutSerieAction extends StrutSerieAbstractAction {
                 if (form.getAttributiTipoUnitaDocList().getTable() != null) {
                     form.getAttributiTipoUnitaDocList().getTable().setPageSize(300);
                 }
-            } /* Se ho più di un tipo unità documentaria (o nessuno) non mostro i dati specifici */ else {
+            } /*
+               * Se ho più di un tipo unità documentaria (o nessuno) non mostro i dati specifici
+               */ else {
                 form.getAttributiTipoUnitaDocList().clear();
                 getForm().getDatiSpecTipoUdSection().setHidden(true);
             }

@@ -966,7 +966,8 @@ public class FormatiAction extends FormatiAbstractAction {
                                     && flgInteroperabilita.equals(BigDecimal.ONE)) {
                                 Object idValutazioneCorrente = rigaValutazione
                                         .getObject(VALUTAZIONE_ID);
-                                // se è il punteggio della valutazione che stiamo modificando non lo
+                                // se è il punteggio della valutazione che stiamo modificando non
+                                // lo
                                 // metto nella somma,
                                 // lo
                                 // considererò fuori dal ciclo
@@ -989,7 +990,8 @@ public class FormatiAction extends FormatiAbstractAction {
                     if (somma.compareTo(BigDecimal.valueOf(20)) > 0) {
                         getMessageBox()
                                 .addError("Con questa valutazione il punteggio totale sarebbe "
-                                        + somma.intValue() + " mentre il massimo consentito è 20 ");
+                                        + somma.intValue()
+                                        + " mentre il massimo consentito è 20 ");
                     }
                 }
             } else {

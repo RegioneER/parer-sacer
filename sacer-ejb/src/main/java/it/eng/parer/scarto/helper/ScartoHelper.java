@@ -138,7 +138,8 @@ public class ScartoHelper extends GenericHelper {
             Long idPropCorrente) {
 
         // Definizione del "Conflitto"
-        // C'è conflitto se l'UD ha un registro E i tempi o i flag illimitata discordano tra Tipo UD
+        // C'è conflitto se l'UD ha un registro E i tempi o i flag illimitata discordano tra Tipo
+        // UD
         // e Registro.
         // Uso COALESCE con -1 per gestire in sicurezza i null matematici.
         String sqlCondConflitto = "(r.ID_REGISTRO_UNITA_DOC IS NOT NULL AND (COALESCE(t.NI_AA_CONSERV, -1) <> COALESCE(r.NI_AA_CONSERV, -1) OR COALESCE(t.FL_CONSERV_ILLIMITATA, '0') <> COALESCE(r.FL_CONSERV_ILLIMITATA, '0')))";

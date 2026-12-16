@@ -137,7 +137,7 @@ public class RegistroEjb {
     private UnitaDocumentarieHelper unitaDocHelper;
 
     /**
-     * Verifica se almeno un tipo ud associato al registro ha “fl_crea_tipo_serie_standard” = SI
+     * Verifica se almeno un tipo ud associato al registro ha “fl_crea_tipo_serie_standard�? = SI
      *
      * @param idRegistroUnitaDoc registro unita doc
      *
@@ -734,8 +734,8 @@ public class RegistroEjb {
 
         /*
          * Se l’utente ha selezionato il check “Creazione in automatico del criterio di
-         * raggruppamento sul registro” il sistema esegue la creazione in automatico del criterio di
-         * raggruppamento standard NON automatico
+         * raggruppamento sul registro�? il sistema esegue la creazione in automatico del criterio
+         * di raggruppamento standard NON automatico
          */
         if (criterioAutomRegistro != null && criterioAutomRegistro.equals("1")) {
             // FIXME: Non necessario questo metodo, basta fare una findById

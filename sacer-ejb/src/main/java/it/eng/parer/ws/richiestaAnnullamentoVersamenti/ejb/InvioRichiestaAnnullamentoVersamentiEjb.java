@@ -225,7 +225,8 @@ public class InvioRichiestaAnnullamentoVersamentiEjb {
 
             if (ravExt.getModificatoriWS().contains(Costanti.ModificatoriWS.TAG_ANNUL_FORZA_PING)) {
 
-                // flForzaAnnul è un parametro facoltativo che dunque, in caso non venga inviato, di
+                // flForzaAnnul è un parametro facoltativo che dunque, in caso non venga inviato,
+                // di
                 // default risulta
                 // essere false
                 if (ravExt.getRichiestaAnnullamentoVersamenti().getRichiesta()
@@ -234,7 +235,8 @@ public class InvioRichiestaAnnullamentoVersamentiEjb {
                             .isForzaAnnullamento();
                 }
 
-                // flRichiestaPing è un parametro facoltativo che dunque, in caso non venga inviato,
+                // flRichiestaPing è un parametro facoltativo che dunque, in caso non venga
+                // inviato,
                 // di default risulta
                 // essere false
                 if (ravExt.getRichiestaAnnullamentoVersamenti().getRichiesta()

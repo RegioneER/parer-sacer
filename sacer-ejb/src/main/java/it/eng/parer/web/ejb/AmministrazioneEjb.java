@@ -1341,8 +1341,10 @@ public class AmministrazioneEjb {
             } catch (ClassNotFoundException | IllegalAccessException | IllegalArgumentException
                     | InstantiationException | NoSuchMethodException
                     | InvocationTargetException e) {
-                logger.error("Errore durante il recupero dei parametri sul tipo unità documentaria "
-                        + ExceptionUtils.getRootCauseMessage(e), e);
+                logger.error(
+                        "Errore durante il recupero dei parametri sul tipo unità documentaria "
+                                + ExceptionUtils.getRootCauseMessage(e),
+                        e);
                 throw new ParerUserError(
                         "Errore durante il recupero dei parametri sul tipo unità documentaria ");
             }

@@ -191,11 +191,6 @@ public class DataMartEjb {
                 filtriDataMart.getCd_key_unita_doc().parse(),
                 filtriDataMart.getDt_creazione_da().parse(),
                 filtriDataMart.getDt_creazione_a().parse());
-        List<Long> ids = new ArrayList<>();
-        for (RichiestaDataMartDTO richiesta : richiesteList) {
-            ids.add(richiesta.getIdUdDelRichiesta());
-        }
-        Map<Long, String> statiInterniMap = dataMartHelper.getStatiInterniRichieste(ids);
 
         for (RichiestaDataMartDTO richiesta : richiesteList) {
             DmUdDelRichiesteRowBean richiestaRowBean = new DmUdDelRichiesteRowBean();
@@ -207,8 +202,7 @@ public class DataMartEjb {
             richiestaRowBean.setString("ds_mot_cancellazione", richiesta.getDsMotCancellazione());
             richiestaRowBean.setDtCreazione(new Timestamp(richiesta.getDtCreazione().getTime()));
             richiestaRowBean.setTiStatoRichiesta(richiesta.getTiStatoRichiesta());
-            richiestaRowBean.setDsStatoInternoRich(
-                    statiInterniMap.getOrDefault(richiesta.getIdUdDelRichiesta(), null));
+            richiestaRowBean.setDsStatoInternoRich(richiesta.getDsStatoInternoRich());
             if (richiesta.getDtEvasione() != null) {
                 richiestaRowBean.setDtEvasione(new Timestamp(richiesta.getDtEvasione().getTime()));
             }

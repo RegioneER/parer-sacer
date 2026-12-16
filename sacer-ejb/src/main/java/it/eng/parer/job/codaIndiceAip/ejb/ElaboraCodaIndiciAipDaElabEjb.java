@@ -77,7 +77,8 @@ public class ElaboraCodaIndiciAipDaElabEjb {
             // aggiornamento metadati
             aggiornaElencoSeNonCiSonoSoloDocAggiunti_Upd(aud, elencoDaElab);
         } else {
-            // (3) se l'unità documentaria e' presente a causa di aggiunta doc e/o per aggiornamento
+            // (3) se l'unità documentaria e' presente a causa di aggiunta doc e/o per
+            // aggiornamento
             // metadati
             aggiornaElencoSeCiSonoDocAggiunti_Upd(aud, elencoDaElab);
         }
@@ -99,7 +100,8 @@ public class ElaboraCodaIndiciAipDaElabEjb {
         Date systemDate = new Date();
 
         long idElencoVers = elencoDaElab.getElvElencoVer().getIdElencoVers();
-        // (a) il sistema determina la data minima dei documenti dell'unità doc presenti nell'elenco
+        // (a) il sistema determina la data minima dei documenti dell'unità doc presenti
+        // nell'elenco
         Date dataMinimaDocInElenco = evHelper.getDataMinimaDocInElenco(aud.getIdUnitaDoc(),
                 idElencoVers);
         if (dataMinimaDocInElenco != null) {

@@ -350,8 +350,10 @@ public class RecUnitaDocumentariaSrvlt extends KeycloakAuthorizationServlet {
                 .logAvanzamento();
 
         if (responseGiaInviata) {
-            // La generazione+invio è già avvenuta in streaming diretto sulla response (vedi sopra):
-            // gli header sono già stati (parzialmente o totalmente) inviati al client, quindi non è
+            // La generazione+invio è già avvenuta in streaming diretto sulla response (vedi
+            // sopra):
+            // gli header sono già stati (parzialmente o totalmente) inviati al client, quindi non
+            // è
             // più possibile fare response.reset()/scrivere un'eventuale risposta di errore.
             tmpAvanzamento.setCheckPoint(AvanzamentoWs.CheckPoints.Fine).setFase("")
                     .logAvanzamento();

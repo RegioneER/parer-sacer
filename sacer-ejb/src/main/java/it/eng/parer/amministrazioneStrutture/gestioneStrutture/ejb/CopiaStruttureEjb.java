@@ -37,6 +37,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -453,28 +454,19 @@ public class CopiaStruttureEjb {
                         // Se ho inserito un'associazione struttura-sistema di migrazione, inserisco
                         // i dati spec
                         // UD
-                        List<DecXsdDatiSpec> listUd = datiSpecificiHelper
-                                .retrieveDecXsdDatiSpecList(
-                                        BigDecimal.valueOf(oldStrut.getIdStrut()),
-                                        CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
-                                        CostantiDB.TipiEntitaSacer.UNI_DOC.name(),
-                                        sisMig.getNmSistemaMigraz());
+                        List<DecXsdDatiSpec> listUd = getXsdMigrazFromStrut(oldStrut,
+                                CostantiDB.TipiEntitaSacer.UNI_DOC.name(),
+                                sisMig.getNmSistemaMigraz());
 
                         // DOC
-                        List<DecXsdDatiSpec> listDoc = datiSpecificiHelper
-                                .retrieveDecXsdDatiSpecList(
-                                        BigDecimal.valueOf(oldStrut.getIdStrut()),
-                                        CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
-                                        CostantiDB.TipiEntitaSacer.DOC.name(),
-                                        sisMig.getNmSistemaMigraz());
+                        List<DecXsdDatiSpec> listDoc = getXsdMigrazFromStrut(oldStrut,
+                                CostantiDB.TipiEntitaSacer.DOC.name(),
+                                sisMig.getNmSistemaMigraz());
 
                         // COMP
-                        List<DecXsdDatiSpec> listComp = datiSpecificiHelper
-                                .retrieveDecXsdDatiSpecList(
-                                        BigDecimal.valueOf(oldStrut.getIdStrut()),
-                                        CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
-                                        CostantiDB.TipiEntitaSacer.COMP.name(),
-                                        sisMig.getNmSistemaMigraz());
+                        List<DecXsdDatiSpec> listComp = getXsdMigrazFromStrut(oldStrut,
+                                CostantiDB.TipiEntitaSacer.COMP.name(),
+                                sisMig.getNmSistemaMigraz());
 
                         for (DecXsdDatiSpec ds : listUd) {
                             DecXsdDatiSpec dsNew = createDecXsdDatiSpec(ds, newStrut);
@@ -512,24 +504,49 @@ public class CopiaStruttureEjb {
         return al;
     }// DecXsdDatiSpec
 
+    /*
+     * Restituisce gli XSD di migrazione della struttura indicata, per entita' e sistema di
+     * migrazione, leggendoli dalla struttura stessa (grafo letto dall'XML in caso di import,
+     * entita' JPA in caso di duplica) e non dal DB tramite l'id struttura: per un XML esportato da
+     * un altro ambiente quell'id non e' affidabile. Ordinamento come retrieveDecXsdDatiSpecList:
+     * data di istituzione e versione decrescenti.
+     */
+    public List<DecXsdDatiSpec> getXsdMigrazFromStrut(OrgStrut strut, String tiEntitaSacer,
+            String nmSistemaMigraz) {
+        List<DecXsdDatiSpec> xsdList = new ArrayList<>();
+        if (strut.getDecXsdDatiSpecs() != null) {
+            for (DecXsdDatiSpec ds : strut.getDecXsdDatiSpecs()) {
+                if (CostantiDB.TipiUsoDatiSpec.MIGRAZ.name().equals(ds.getTiUsoXsd())
+                        && tiEntitaSacer.equals(ds.getTiEntitaSacer())
+                        && nmSistemaMigraz.equals(ds.getNmSistemaMigraz())) {
+                    xsdList.add(ds);
+                }
+            }
+        }
+        xsdList.sort(Comparator
+                .comparing(DecXsdDatiSpec::getDtIstituz,
+                        Comparator.nullsLast(Comparator.<Date>reverseOrder()))
+                .thenComparing(DecXsdDatiSpec::getCdVersioneXsd,
+                        Comparator.nullsLast(Comparator.<String>reverseOrder())));
+        return xsdList;
+    }
+
     public DecXsdDatiSpec createDecXsdDatiSpec(DecXsdDatiSpec ds, OrgStrut newStrut) {
         DecXsdDatiSpec dsNew = new DecXsdDatiSpec();
-        for (AroUsoXsdDatiSpec aroUso : ds.getAroUsoXsdDatiSpecs()) {
-            dsNew.addAroUsoXsdDatiSpec(aroUso);
-        }
         dsNew.setBlXsd(ds.getBlXsd());
         dsNew.setCdVersioneXsd(ds.getCdVersioneXsd());
 
         dsNew.setDecTipoCompDoc(ds.getDecTipoCompDoc());
         dsNew.setDecTipoDoc(ds.getDecTipoDoc());
 
-        for (DecTipoStrutUdXsd tipoStrut : ds.getDecTipoStrutUdXsds()) {
-            dsNew.addDecTipoStrutUdXsd(tipoStrut);
-        }
-
         dsNew.setDecTipoUnitaDoc(ds.getDecTipoUnitaDoc());
         for (DecXsdAttribDatiSpec xsdAttrib : ds.getDecXsdAttribDatiSpecs()) {
-            dsNew.addDecXsdAttribDatiSpec(xsdAttrib);
+            DecXsdAttribDatiSpec xsdAttribNew = new DecXsdAttribDatiSpec();
+            xsdAttribNew.setDecAttribDatiSpec(
+                    trovaOCreaAttribDatiSpec(xsdAttrib.getDecAttribDatiSpec(), newStrut));
+            xsdAttribNew.setNiOrdAttrib(xsdAttrib.getNiOrdAttrib());
+            xsdAttribNew.setDsAttribDatiSpec(xsdAttrib.getDsAttribDatiSpec());
+            dsNew.addDecXsdAttribDatiSpec(xsdAttribNew);
         }
         dsNew.setDsVersioneXsd(ds.getDsVersioneXsd());
         dsNew.setDtIstituz(ds.getDtIstituz());
@@ -539,6 +556,31 @@ public class CopiaStruttureEjb {
         dsNew.setTiEntitaSacer(ds.getTiEntitaSacer());
         dsNew.setTiUsoXsd(ds.getTiUsoXsd());
         return dsNew;
+    }
+
+    /*
+     * Restituisce l'attributo di dati specifici di migrazione della struttura di destinazione
+     * corrispondente a quello sorgente (stesso nome, entita' e sistema di migrazione). Se non
+     * esiste lo crea sulla struttura di destinazione, senza mai riusare l'attributo sorgente.
+     */
+    private DecAttribDatiSpec trovaOCreaAttribDatiSpec(DecAttribDatiSpec attribOld,
+            OrgStrut newStrut) {
+        DecAttribDatiSpec attribNew = datiSpecificiHelper.getDecAttribDatiSpecById(
+                newStrut.getIdStrut(), attribOld.getNmAttribDatiSpec(),
+                attribOld.getTiEntitaSacer(), attribOld.getTiUsoAttrib(),
+                attribOld.getNmSistemaMigraz());
+        if (attribNew == null) {
+            attribNew = new DecAttribDatiSpec();
+            attribNew.setOrgStrut(newStrut);
+            attribNew.setNmAttribDatiSpec(attribOld.getNmAttribDatiSpec());
+            attribNew.setDsAttribDatiSpec(attribOld.getDsAttribDatiSpec());
+            attribNew.setNmSistemaMigraz(attribOld.getNmSistemaMigraz());
+            attribNew.setTiEntitaSacer(attribOld.getTiEntitaSacer());
+            attribNew.setTiUsoAttrib(attribOld.getTiUsoAttrib());
+            attribNew.setTiAttribDatiSpec(attribOld.getTiAttribDatiSpec());
+            struttureHelper.getEntityManager().persist(attribNew);
+        }
+        return attribNew;
     }
 
     public OrgUsoSistemaMigraz cercaOrgUsoSistemaMigraz(AplSistemaMigraz sistemaMigraz,
@@ -2485,7 +2527,8 @@ public class CopiaStruttureEjb {
                             AplSistemaVersante aplSistemaVersante = tipoUnitaDocHelper
                                     .getAplSistemaVersanteByName(
                                             sisOld.getAplSistemaVersante().getNmSistemaVersante());
-                            // L'associazione viene fatta solo se il sistema versante ÃƒÂ¨ giÃƒÂ 
+                            // L'associazione viene fatta solo se il sistema versante ÃƒÂ¨
+                            // giÃƒÂ 
                             // presente nel sistema
                             // in cui si importa
                             if (aplSistemaVersante != null) {

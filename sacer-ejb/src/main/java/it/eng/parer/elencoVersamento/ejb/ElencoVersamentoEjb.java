@@ -792,9 +792,11 @@ public class ElencoVersamentoEjb {
         long numComps = (long) numSizeArray[0];
         BigDecimal sizeComps = (BigDecimal) numSizeArray[1];
         // ATTENZIONE: verifico se il numero di componenti della unitÃ  documentaria corrente,
-        // Ã¨ inferiore o uguale al numero di componenti che l'elenco corrente puÃ² ancora includere
+        // Ã¨ inferiore o uguale al numero di componenti che l'elenco corrente puÃ² ancora
+        // includere
         // (tale numero Ã¨ definito dal numero massimo di componenti previsto dall'elenco a cui si
-        // sottrae il numero di componenti derivanti da unitÃ  doc versate giÃ  incluse nell'elenco)
+        // sottrae il numero di componenti derivanti da unitÃ  doc versate giÃ  incluse
+        // nell'elenco)
         boolean firstCheckUdOk = elencoHelper.checkFreeSpaceElenco(elenco, numComps);
         if (firstCheckUdOk) { // l'ud sta nell'elenco: aggiungo.
             log.debug("aggiungo l'unita documentaria '{}' all'elenco", ud.getIdUnitaDoc());
@@ -831,7 +833,8 @@ public class ElencoVersamentoEjb {
                 // volume Ã¨
                 // managed
             }
-            // Aggiugo unitÃ  doc ad elenco sono dopo aver controllato se ci sta. Se non ci sta Ã¨
+            // Aggiugo unitÃ  doc ad elenco sono dopo aver controllato se ci sta. Se non ci sta
+            // Ã¨
             // un problema di
             // configurazione del criterio
             boolean secondCheckUdOk = elencoHelper.checkFreeSpaceElenco(elenco, numComps);
@@ -935,7 +938,8 @@ public class ElencoVersamentoEjb {
         // il numero di componenti derivanti da unitÃ  doc versate giÃ  incluse nell'elenco, il
         // numero di componenti
         // derivanti da documenti giÃ  inclusi nell'elenco
-        // ed il numero di aggiornamento metadati per unitÃ  doc giÃ  inclusi nellâ€™elenco)
+        // ed il numero di aggiornamento metadati per unitÃ  doc giÃ  inclusi
+        // nellâ€™elenco)
         boolean firstCheckDocOk = elencoHelper.checkFreeSpaceElenco(elenco, numComps);
         if (firstCheckDocOk) { // il doc sta nell'elenco: aggiungo.
             log.debug("aggiungo documento '{}' all'elenco", doc.getIdDoc());
@@ -1066,7 +1070,8 @@ public class ElencoVersamentoEjb {
         // il numero di componenti derivanti da unitÃ  doc versate giÃ  incluse nell'elenco, il
         // numero di componenti
         // derivanti da documenti giÃ  inclusi nell'elenco
-        // ed il numero di aggiornamento metadati per unitÃ  doc giÃ  inclusi nellâ€™elenco) e'
+        // ed il numero di aggiornamento metadati per unitÃ  doc giÃ  inclusi
+        // nellâ€™elenco) e'
         // maggiore o uguale ad 1
         boolean firstCheckUpdOk = elencoHelper.checkFreeSpaceElenco(elenco, 1L);
         if (firstCheckUpdOk) { // la upd sta nell'elenco: aggiungo.
@@ -1169,6 +1174,14 @@ public class ElencoVersamentoEjb {
             // elenco
             // Ã¨
             // managed
+            // MAC#31270: lock esclusivo e rilettura per non sovrascrivere una chiusura concorrente
+            elencoHelper.lockAndRefreshElenco(elenco);
+            if (!ElencoEnums.ElencoStatusEnum.APERTO.name().equals(elenco.getTiStatoElenco())) {
+                log.info("CAE - Elenco id = {} chiuso da processo concorrente (stato = {})",
+                        elenco.getIdElencoVers(), elenco.getTiStatoElenco());
+                return null;
+            }
+            // end MAC#31270
             BigDecimal numCompVers = elenco.getNiCompVersElenco();
             BigDecimal numCompAgg = elenco.getNiCompAggElenco();
             BigDecimal numUpdUd = elenco.getNiUpdUnitaDoc();
@@ -1302,7 +1315,8 @@ public class ElencoVersamentoEjb {
         // end MAC#28020
         log.debug("Num doc da agg: {}; num comp da agg: {}; sizeComps: {}", numDocs, numComp,
                 sizeComps);
-        // aggiorno l'elenco corrente, incrementando di 1 il numero delle unitÃ  doc versate incluse
+        // aggiorno l'elenco corrente, incrementando di 1 il numero delle unitÃ  doc versate
+        // incluse
         // nell'elenco
         elenco.setNiUnitaDocVersElenco(elenco.getNiUnitaDocVersElenco().add(BigDecimal.ONE));
         // aggiorno elenco incrementando il numero documenti, il numero componenti ed il numero di
@@ -1322,7 +1336,8 @@ public class ElencoVersamentoEjb {
                 "aggiorno AroUnitaDoc idUnitaDoc={} imposto stato IN_ELENCO_APERTO e idElencoVers={}",
                 ud.getIdUnitaDoc(), elenco.getIdElencoVers());
         elenco.getAroUnitaDocs().add(ud);
-        // elimino l'unitÃ  documentaria corrente dalla coda delle unitÃ  documentarie da elaborare
+        // elimino l'unitÃ  documentaria corrente dalla coda delle unitÃ  documentarie da
+        // elaborare
         // per gli elenchi
         elencoHelper.deleteUdDocFromQueue(ud);
     }
@@ -1411,6 +1426,10 @@ public class ElencoVersamentoEjb {
             long logJobId) {
         log.debug("CAV - setDaChiudereAtomic...");
         ElvElencoVer elenco = elencoHelper.retrieveElencoById(idElenco);
+        // MAC#31270
+        if (!lockElencoSeAperto(elenco)) {
+            return;
+        }
         OrgStrut struttura = elencoHelper.retrieveOrgStrutByid(new BigDecimal(idStruttura));
         LogJob logJob = elencoHelper.retrieveLogJobByid(logJobId);
         elencoHelper.writeLogElencoVers(elenco, struttura,
@@ -1546,6 +1565,10 @@ public class ElencoVersamentoEjb {
             long logJobId) {
         log.debug("CAV - setDaChiudereAtomic...");
         ElvElencoVer elenco = elencoHelper.retrieveElencoById(idElenco);
+        // MAC#31270
+        if (!lockElencoSeAperto(elenco)) {
+            return;
+        }
         OrgStrut struttura = elencoHelper.retrieveOrgStrutByid(new BigDecimal(idStruttura));
         LogJob logJob = elencoHelper.retrieveLogJobByid(logJobId);
         elencoHelper.writeLogElencoVers(elenco, struttura,
@@ -1563,6 +1586,33 @@ public class ElencoVersamentoEjb {
                 "Chiusura anticipata per scadenza termini conservazione fiscale.", tiStatoelenco,
                 null);
     }
+
+    // MAC#31270
+    /**
+     * Acquisisce il lock esclusivo sull'elenco rileggendone lo stato committato e verifica che sia
+     * ancora APERTO sia in ELV_ELENCO_VERS sia in ELV_ELENCO_VERS_DA_ELAB. Serializza la chiusura
+     * automatica con l'assegnazione concorrente di ud/doc/upd all'elenco (consumer JMS o job).
+     *
+     * @param elenco elenco da bloccare
+     *
+     * @return true se l'elenco e' ancora APERTO e puo' essere chiuso
+     */
+    private boolean lockElencoSeAperto(ElvElencoVer elenco) {
+        elencoHelper.lockAndRefreshElenco(elenco);
+        final String aperto = ElencoEnums.ElencoStatusEnum.APERTO.name();
+        boolean apertoDaElab = !elenco.getElvElencoVersDaElabs().isEmpty()
+                && aperto.equals(elenco.getElvElencoVersDaElabs().get(0).getTiStatoElenco());
+        if (!aperto.equals(elenco.getTiStatoElenco()) || !apertoDaElab) {
+            log.warn(
+                    "CAV - Elenco id = {} non chiuso automaticamente: stato ELV_ELENCO_VERS = {}, stato ELV_ELENCO_VERS_DA_ELAB {}",
+                    elenco.getIdElencoVers(), elenco.getTiStatoElenco(),
+                    elenco.getElvElencoVersDaElabs().isEmpty() ? "assente"
+                            : "= " + elenco.getElvElencoVersDaElabs().get(0).getTiStatoElenco());
+            return false;
+        }
+        return true;
+    }
+    // end MAC#31270
 
     private void setDaChiudere(String closeReason, ElvElencoVer elenco, OrgStrut struttura,
             LogJob logJob) {
@@ -1609,7 +1659,8 @@ public class ElencoVersamentoEjb {
             log.debug("CAV - Assegnato al doc '{}' lo stato  {}", doc.getIdDoc(),
                     ElencoEnums.DocStatusEnum.IN_ELENCO_DA_CHIUDERE);
         }
-        // il sistema assegna ad ogni aggiornamento unitÃ  doc appartenente allâ€™elenco stato =
+        // il sistema assegna ad ogni aggiornamento unitÃ  doc appartenente allâ€™elenco
+        // stato =
         // IN_ELENCO_DA_CHIUDERE
         List<AroUpdUnitaDoc> updList = elencoHelper.retrieveUpdsInElenco(elenco);
         for (AroUpdUnitaDoc upd : updList) {

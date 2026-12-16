@@ -250,7 +250,8 @@ public class RequestPrsr extends AbsRequestPrsr {
 
             // verifica strutturale del campo PASSWORD e memorizzazione dello stesso nella sessione
             // finta
-            // Il controllo sulla password viene fatto se non Ã¨ presente il CommonName nell'Header
+            // Il controllo sulla password viene fatto se non Ã¨ presente il CommonName
+            // nell'Header
             // HTTP
             if (Objects.isNull(accessToken)
                     && rispostaWs.getSeverity() == IRispostaWS.SeverityEnum.OK) {

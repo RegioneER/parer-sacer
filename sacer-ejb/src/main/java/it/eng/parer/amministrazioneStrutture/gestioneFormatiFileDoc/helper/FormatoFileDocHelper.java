@@ -639,7 +639,8 @@ public class FormatoFileDocHelper extends GenericHelper {
                 + "JOIN DEC_FORMATO_FILE_STANDARD formato_file_standard ON (formato_file_standard.id_formato_file_standard = uso.id_formato_file_standard) "
                 + "WHERE formato_file_standard.ti_esito_contr_formato = :tiEsitoContrFormato "
                 //
-                // Vince il ti esito del formato più esterno, per questo la condizione su ni_ord_uso
+                // Vince il ti esito del formato più esterno, per questo la condizione su
+                // ni_ord_uso
                 // è fatta così
                 + "AND comp_doc.id_tipo_comp_doc = :idTipoCompDoc AND uso.ni_ord_uso = (SELECT max(ni_ord_uso) from dec_uso_formato_file_standard uso2 where uso2.id_formato_file_doc = formato_file_doc.id_formato_file_doc) "
                 + "AND formato_File_Doc.nm_formato_file_doc LIKE '%.%') ";
@@ -661,7 +662,8 @@ public class FormatoFileDocHelper extends GenericHelper {
                 + "JOIN DEC_USO_FORMATO_FILE_STANDARD uso ON (uso.id_formato_file_doc = formato_file_doc.id_formato_file_doc) "
                 + "JOIN DEC_FORMATO_FILE_STANDARD formato_file_standard ON (formato_file_standard.id_formato_file_standard = uso.id_formato_file_standard) "
                 + "WHERE formato_file_standard.ti_esito_contr_formato = :tiEsitoContrFormato "
-                // Vince il ti esito del formato più interno, per questo la condizione su ni_ord_uso
+                // Vince il ti esito del formato più interno, per questo la condizione su
+                // ni_ord_uso
                 // è fatta così
                 + "AND formato_file_doc.id_strut = :idStrut AND uso.ni_ord_uso = (SELECT min(ni_ord_uso) from dec_uso_formato_file_standard uso2 where uso2.id_formato_file_doc = formato_file_doc.id_formato_file_doc) "
                 + "AND formato_File_Doc.nm_formato_file_doc LIKE '%.%') tmp "

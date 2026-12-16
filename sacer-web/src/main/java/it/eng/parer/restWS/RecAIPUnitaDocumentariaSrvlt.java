@@ -238,7 +238,8 @@ public class RecAIPUnitaDocumentariaSrvlt extends KeycloakAuthorizationServlet {
                         // parsing xml con le verifiche semantiche sui dati,
                         // non serve gestire coerentemente il parametro
                         // del servizio di recupero in base alla versione Unisincro con cui
-                        // è stato prodotto l'ultimo Indice AIP (se presente), perchè si avrebbe lo
+                        // è stato prodotto l'ultimo Indice AIP (se presente), perchè si avrebbe
+                        // lo
                         // stesso effetto sia
                         // impostando il valore
                         // UNI_DOC_UNISYNCRO che UNI_DOC_UNISYNCRO_V2.
@@ -336,8 +337,10 @@ public class RecAIPUnitaDocumentariaSrvlt extends KeycloakAuthorizationServlet {
                 .logAvanzamento();
 
         if (responseGiaInviata) {
-            // La generazione+invio è già avvenuta in streaming diretto sulla response (vedi sopra):
-            // gli header sono già stati (parzialmente o totalmente) inviati al client, quindi non è
+            // La generazione+invio è già avvenuta in streaming diretto sulla response (vedi
+            // sopra):
+            // gli header sono già stati (parzialmente o totalmente) inviati al client, quindi non
+            // è
             // più possibile fare response.reset()/scrivere un'eventuale risposta di errore.
             tmpAvanzamento.setCheckPoint(AvanzamentoWs.CheckPoints.Fine).setFase("")
                     .logAvanzamento();

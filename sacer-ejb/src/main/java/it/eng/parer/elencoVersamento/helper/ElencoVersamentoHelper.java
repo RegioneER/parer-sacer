@@ -1959,6 +1959,11 @@ public class ElencoVersamentoHelper extends GenericHelper {
         em.lock(elenco, LockModeType.PESSIMISTIC_WRITE);
     }
 
+    // MAC#31270: SELECT ... FOR UPDATE con rilettura dello stato committato
+    public void lockAndRefreshElenco(ElvElencoVer elenco) {
+        em.refresh(elenco, LockModeType.PESSIMISTIC_WRITE);
+    }
+
     public void lockUnitaDoc(AroUnitaDoc ud) {
         em.lock(ud, LockModeType.PESSIMISTIC_WRITE);
     }

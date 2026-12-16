@@ -8868,7 +8868,8 @@ public class MonitoraggioAction extends MonitoraggioAbstractAction {
                         // Creo la cella e la gestisco come CTTc
                         cell = newRow.createCell();
 
-                        // Credo di star aggiungendo proprietà width alla "nuova" cella, prendendole
+                        // Credo di star aggiungendo proprietà width alla "nuova" cella,
+                        // prendendole
                         // dalla "vecchia"
                         CTTcPr ctTcPr = cell.getCTTc().addNewTcPr();
 
@@ -9388,7 +9389,8 @@ public class MonitoraggioAction extends MonitoraggioAbstractAction {
                         // Creo la cella e la gestisco come CTTc
                         cell = newRow.createCell();
 
-                        // Credo di star aggiungendo proprietà width alla "nuova" cella, prendendole
+                        // Credo di star aggiungendo proprietà width alla "nuova" cella,
+                        // prendendole
                         // dalla "vecchia"
                         CTTcPr ctTcPr = cell.getCTTc().addNewTcPr();
 

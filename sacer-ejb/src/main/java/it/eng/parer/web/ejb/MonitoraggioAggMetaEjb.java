@@ -960,7 +960,8 @@ public class MonitoraggioAggMetaEjb {
         // (data di inizio aggiornamento fallito + l’identificatore della struttura + lo stato di
         // partenza della
         // modifica
-        // + l’anno dell’unità doc + gli identificatori del registro, del tipo unità doc e del tipo
+        // + l’anno dell’unità doc + gli identificatori del registro, del tipo unità doc e del
+        // tipo
         // doc principale,
         // dell’aggiornamento fallito),
         // esiste un totale aggiornamenti in MON_CONTA_SES_UPD_UD_KO, assumendo lock esclusivo
@@ -986,7 +987,8 @@ public class MonitoraggioAggMetaEjb {
                         .valueOf(statoArrivo));
 
         // Il sistema aggiorna unità doc derivante da aggiornamenti falliti,
-        // a cui e’ relativo l’aggiornamento fallito, assegnando lo stato dell’unità doc mediante i
+        // a cui e’ relativo l’aggiornamento fallito, assegnando lo stato dell’unità doc
+        // mediante i
         // valori restituito
         // dalla vista
         // VRS_V_MODIF_UPD_UD_KO a cui si accede mediante l’identificatore della struttura e la
@@ -1020,14 +1022,16 @@ public class MonitoraggioAggMetaEjb {
 
         LogVVisLastSched visLastSched = monitoraggioAggMetaHelper
                 .getLogVVisLastSched("CALCOLO_CONTENUTO_AGGIORNAMENTI_METADATI");
-        // Se data di inizio aggiornamento fallito e’ minore dell’ultima data di attivazione del job
-        // “CALCOLO_CONTENUTO_AGGIORNAMENTI_METADATI”
+        // Se data di inizio aggiornamento fallito e’ minore dell’ultima data di attivazione del
+        // job
+        // “CALCOLO_CONTENUTO_AGGIORNAMENTI_METADATI�?
         if (sesUpdUnitaDocKo.getTsIniSes().before(visLastSched.getDtRegLogJobIni())) {
             // Il sistema verifica se per la chiave di totalizzazione degli aggiornamenti falliti
             // (data di inizio aggiornamento fallito + l’identificatore della struttura + lo stato
             // di arrivo della
             // modifica
-            // + l’anno dell’unità doc + gli identificatori del registro, del tipo unità doc e del
+            // + l’anno dell’unità doc + gli identificatori del registro, del tipo unità doc e
+            // del
             // tipo doc principale,
             // dell’aggiornamento fallito),
             // esiste un totale aggiornamenti in MON_CONTA_SES_UPD_UD_KO, assumendo lock esclusivo

@@ -1466,6 +1466,11 @@ public class CostantiDB {
         FILE_UD_SCARTO // , XML_RICH, XML_RISP, FILE_FASC_ANNUL
     }
 
+    public enum TiRichScartoVers {
+
+        UNITA_DOC
+    }
+
     public enum TiItemRichScartoVers {
         DOC, FASC, UNI_DOC
     }

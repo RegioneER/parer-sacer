@@ -1006,7 +1006,8 @@ public class CriteriRaggrHelper extends GenericHelper {
             // Una volta recuperati tutti i registri di tutti i tipi ud
             // (metto in DISTINCT per evitare di avere registri ripetuti associati a tipi ud
             // diverse)
-            // li scorro per verificare se sono tutti fiscali. Se la lista da controllare è vuota, è
+            // li scorro per verificare se sono tutti fiscali. Se la lista da controllare è vuota,
+            // è
             // come se fosse false
             Query query = getEntityManager().createQuery(queryStr);
             query.setParameter("idTipoUnitaDocList", longListFrom(idTipoUnitaDocList));

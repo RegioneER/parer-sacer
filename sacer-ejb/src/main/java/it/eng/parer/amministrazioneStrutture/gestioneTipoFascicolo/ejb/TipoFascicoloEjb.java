@@ -1586,7 +1586,8 @@ public class TipoFascicoloEjb {
                         CostantiDB.TiUsoModelloXsd.VERS.name());
         if (!modelloXsdFascicoloList.isEmpty()) {
             for (DecModelloXsdFascicolo decModelloXsdFascicolo : modelloXsdFascicoloList) {
-                // Salva in automatico l'associazione tra il periodo di validità creato e il modello
+                // Salva in automatico l'associazione tra il periodo di validità creato e il
+                // modello
                 // xsd trovato
                 insertDecUsoModelloXsdFasc(aaTipoFascicolo, decModelloXsdFascicolo, "1", dtIstituz,
                         dtSoppres);

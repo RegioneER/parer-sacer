@@ -1080,7 +1080,8 @@ public class ScartoEjb {
 
             // Se è specificato il file, devo preparare il file da registrare in
             // ARO_FILE_RICH_SCARTO_VERS
-            if (tiRichScartoVers.equals("UNITA_DOC") && fileByteArray != null) {
+            if (CostantiDB.TiRichScartoVers.UNITA_DOC.name().equals(tiRichScartoVers)
+                    && fileByteArray != null) {
                 AroFileRichScartoVers fileRich = new AroFileRichScartoVers();
                 fileRich.setTiFile(CostantiDB.TipoFileRichScartoVers.FILE_UD_SCARTO.name());
                 fileRich.setBlFile(new String(fileByteArray, StandardCharsets.UTF_8));
@@ -1409,6 +1410,7 @@ public class ScartoEjb {
         rich.setDsRichScartoVers(proposta.getDsPropScartoVers());
         rich.setNtRichScartoVers(proposta.getNtPropScartoVers());
         rich.setDtCreazioneRichScartoVers(now);
+        rich.setTiRichScartoVers(CostantiDB.TiRichScartoVers.UNITA_DOC.name());
         rich.setTiCreazioneRichScartoVers(
                 CostantiDB.TipoCreazioneRichScartoVers.DA_PROPOSTA.name());
         rich.setOrgStrut(proposta.getOrgStrut());
@@ -1436,6 +1438,7 @@ public class ScartoEjb {
             item.setIdStrut(BigDecimal.valueOf(proposta.getOrgStrut().getIdStrut()));
             item.setPgItemRichScartoVers(new BigDecimal(progressivo++));
             item.setTiStatoItemScarto(CostantiDB.StatoItemRichScartoVers.NON_SCARTABILE.name());
+            item.setTiItemRichScartoVers(CostantiDB.TiItemRichScartoVers.UNI_DOC.name());
             item.setAroUnitaDoc(ud);
             rich.addAroItemRichScartoVers(item);
             helper.insertEntity(item, true);

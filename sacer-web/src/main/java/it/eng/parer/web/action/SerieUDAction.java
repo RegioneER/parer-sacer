@@ -4736,7 +4736,7 @@ public class SerieUDAction extends SerieUDAbstractAction {
 
             try {
                 // Nome del file IndiceAIPSerieUD-<versione
-                // serie>_<ambiente>_<ente>_<struttura>_<codice serie>”
+                // serie>_<ambiente>_<ente>_<struttura>_<codice serie>�?
                 String cdVersioneSerie = getForm().getSerieDetail().getCd_ver_serie().parse();
                 String[] ambEnteStrutSerie = serieEjb.ambienteEnteStrutturaSerie(idSerie);
                 String cdSerie = getForm().getSerieDetail().getCd_composito_serie().parse();
@@ -5320,7 +5320,7 @@ public class SerieUDAction extends SerieUDAbstractAction {
             String fileVolume = nameAndFileVolume[1];
 
             // Nome del file IndiceAIPSerieUD-<versione serie>_<ambiente>_<ente>_<struttura>_<codice
-            // serie>”
+            // serie>�?
             getResponse().setContentType(
                     it.eng.parer.async.utils.IOUtils.CONTENT_TYPE.XML.getContentType());
             getResponse().setHeader("Content-Disposition",
@@ -6266,7 +6266,8 @@ public class SerieUDAction extends SerieUDAbstractAction {
                     }
                 } else {
                     getMessageBox()
-                            .addError("Utente non rientra tra i firmatari definiti sull’ambiente");
+                            .addError(
+                                    "Utente non rientra tra i firmatari definiti sull’ambiente");
                 }
             }
         }

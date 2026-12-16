@@ -251,7 +251,8 @@ public class ModelliSerieAction extends ModelliSerieAbstractAction {
                 modelliSerieEjb.getDecModelloOutSelUdTableBean(detailRow.getIdModelloTipoSerie()));
         getForm().getRegoleRapprList().getTable().setPageSize(WebConstants.DEFAULT_PAGE_SIZE);
         getForm().getRegoleRapprList().getTable().first();
-        // Se sono state già inserite tutte le regole di rappresentazione allora nasconde il bottone
+        // Se sono state già inserite tutte le regole di rappresentazione allora nasconde il
+        // bottone
         // di insert
         getForm().getRegoleRapprList()
                 .setHideInsertButton(getForm().getRegoleRapprList().getTable()

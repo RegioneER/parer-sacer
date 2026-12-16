@@ -193,59 +193,65 @@ public class DataMartHelper extends GenericHelper {
             String cdRegistroKeyUnitaDoc, BigDecimal aaKeyUnitaDoc, String cdKeyUnitaDoc,
             Date dtCreazioneDa, Date dtCreazioneA) {
 
+        // Le UD vengono contate per richiesta in una sottoquery (un solo passaggio su DM_UD_DEL) e
+        // poi agganciate alle richieste: evita il piano NESTED LOOPS che rileggeva l'intero indice
+        // di DM_UD_DEL per ogni richiesta. I filtri sulle UD stanno nella sottoquery, cosi' una
+        // richiesta compare solo se ha UD che li rispettano e il conteggio riguarda solo quelle.
+        StringBuilder subQueryUd = new StringBuilder(
+                "SELECT ud.ID_UD_DEL_RICHIESTA, COUNT(*) AS NI_UD FROM DM_UD_DEL ud ");
+        String whereWordUd = " WHERE ";
+        if (idEnte != null) {
+            subQueryUd.append(whereWordUd).append("ud.ID_ENTE = :idEnte ");
+            whereWordUd = " AND ";
+        }
+        if (idStrut != null) {
+            subQueryUd.append(whereWordUd).append("ud.ID_STRUT = :idStrut ");
+            whereWordUd = " AND ";
+        }
+        if (cdRegistroKeyUnitaDoc != null) {
+            subQueryUd.append(whereWordUd)
+                    .append("ud.CD_REGISTRO_KEY_UNITA_DOC = :cdRegistroKeyUnitaDoc ");
+            whereWordUd = " AND ";
+        }
+        if (aaKeyUnitaDoc != null) {
+            subQueryUd.append(whereWordUd).append("ud.AA_KEY_UNITA_DOC = :aaKeyUnitaDoc ");
+            whereWordUd = " AND ";
+        }
+        if (cdKeyUnitaDoc != null) {
+            subQueryUd.append(whereWordUd).append("ud.CD_KEY_UNITA_DOC = :cdKeyUnitaDoc ");
+            whereWordUd = " AND ";
+        }
+        subQueryUd.append("GROUP BY ud.ID_UD_DEL_RICHIESTA");
+
         StringBuilder queryStr = new StringBuilder(
-                "SELECT NEW it.eng.parer.datamart.dto.RichiestaDataMartDTO( "
-                        + "dmRich.idUdDelRichiesta, dmRich.idRichiesta, dmRich.cdRichiesta, "
-                        + "dmRich.tiMotCancellazione, "
-                        + "CASE dmRich.tiMotCancellazione WHEN 'R' THEN 'Restituzione archivio' WHEN 'S' THEN 'Scarto' WHEN 'A' THEN 'Annullamento ud' ELSE 'Non definita' END, "
-                        + "dmRich.dtCreazione, dmRich.dtEvasione, dmRich.tiStatoRichiesta"
-                        + ", COUNT(dmUd)) "
-                        + "FROM DmUdDelRichieste dmRich JOIN dmRich.dmUdDels dmUd ");
+                "SELECT r.ID_UD_DEL_RICHIESTA, r.ID_RICHIESTA, r.CD_RICHIESTA, r.TI_MOT_CANCELLAZIONE, "
+                        + "CASE r.TI_MOT_CANCELLAZIONE WHEN 'R' THEN 'Restituzione archivio' WHEN 'S' THEN 'Scarto' WHEN 'A' THEN 'Annullamento ud' ELSE 'Non definita' END, "
+                        + "r.DT_CREAZIONE, r.DT_EVASIONE, r.TI_STATO_RICHIESTA, u.NI_UD, "
+                        + "COALESCE(d.DS_STATO_INTERNO_RICH, d.TI_STATO_INTERNO_RICH) "
+                        + "FROM DM_UD_DEL_RICHIESTE r " + "JOIN (" + subQueryUd
+                        + ") u ON u.ID_UD_DEL_RICHIESTA = r.ID_UD_DEL_RICHIESTA "
+                        + "LEFT JOIN DM_UD_DEL_STATO_RICHIESTA s ON s.ID_STATO_UD_DEL_RICHIESTA = r.ID_STATO_INTERNO_RICH_COR "
+                        + "LEFT JOIN DM_UD_DEL_DECOD_STATO_INTERNO d ON d.ID_DECOD_STATO_INTERNO = s.ID_DECOD_STATO_INTERNO ");
 
         String whereWord = " WHERE ";
 
         if (tiMotCancellazione != null) {
-            queryStr.append(whereWord).append("dmRich.tiMotCancellazione = :tiMotCancellazione ");
+            queryStr.append(whereWord).append("r.TI_MOT_CANCELLAZIONE = :tiMotCancellazione ");
             whereWord = " AND ";
         }
         if (tiStatoRichiesta != null) {
-            queryStr.append(whereWord).append("dmRich.tiStatoRichiesta = :tiStatoRichiesta ");
-            whereWord = " AND ";
-        }
-        if (idEnte != null) {
-            queryStr.append(whereWord).append("dmUd.idEnte = :idEnte ");
-            whereWord = " AND ";
-        }
-        if (idStrut != null) {
-            queryStr.append(whereWord).append("dmUd.idStrut = :idStrut ");
-            whereWord = " AND ";
-        }
-        if (cdRegistroKeyUnitaDoc != null) {
-            queryStr.append(whereWord)
-                    .append("dmUd.cdRegistroKeyUnitaDoc = :cdRegistroKeyUnitaDoc ");
-            whereWord = " AND ";
-        }
-        if (aaKeyUnitaDoc != null) {
-            queryStr.append(whereWord).append("dmUd.aaKeyUnitaDoc = :aaKeyUnitaDoc ");
-            whereWord = " AND ";
-        }
-        if (cdKeyUnitaDoc != null) {
-            queryStr.append(whereWord).append("dmUd.cdKeyUnitaDoc = :cdKeyUnitaDoc ");
+            queryStr.append(whereWord).append("r.TI_STATO_RICHIESTA = :tiStatoRichiesta ");
             whereWord = " AND ";
         }
         Date[] dateNormalizzate = new Date[2];
         if (dtCreazioneDa != null || dtCreazioneA != null) {
             dateNormalizzate = normalizeDateForDataMart(dtCreazioneDa, dtCreazioneA);
             queryStr.append(whereWord).append(
-                    "dmRich.dtCreazione >= :dtCreazioneDa AND dmRich.dtCreazione <= :dtCreazioneA ");
+                    "r.DT_CREAZIONE >= :dtCreazioneDa AND r.DT_CREAZIONE <= :dtCreazioneA ");
             whereWord = " AND ";
         }
 
-        queryStr.append("GROUP BY dmRich.idUdDelRichiesta, dmRich.idRichiesta, dmRich.cdRichiesta, "
-                + "dmRich.tiMotCancellazione, dmRich.tiStatoRichiesta, dmRich.dtCreazione, dmRich.dtEvasione ");
-
-        TypedQuery<RichiestaDataMartDTO> q = getEntityManager().createQuery(queryStr.toString(),
-                RichiestaDataMartDTO.class);
+        Query q = getEntityManager().createNativeQuery(queryStr.toString());
 
         if (tiMotCancellazione != null) {
             q.setParameter("tiMotCancellazione", tiMotCancellazione);
@@ -273,7 +279,15 @@ public class DataMartHelper extends GenericHelper {
             q.setParameter("dtCreazioneA", dateNormalizzate[1]);
         }
 
-        return q.getResultList();
+        List<Object[]> rows = q.getResultList();
+        List<RichiestaDataMartDTO> result = new ArrayList<>(rows.size());
+        for (Object[] row : rows) {
+            result.add(new RichiestaDataMartDTO(((Number) row[0]).longValue(),
+                    (BigDecimal) row[1], (String) row[2], (String) row[3], (String) row[4],
+                    (Date) row[5], (Date) row[6], (String) row[7], ((Number) row[8]).longValue(),
+                    (String) row[9]));
+        }
+        return result;
     }
 
     /**
@@ -526,7 +540,8 @@ public class DataMartHelper extends GenericHelper {
             whereWord = " AND ";
         }
         // tiStatoRichiesta è ora nella tabella storico DmUdDelStatoRichiesta, non in DmUdDel
-        // il parametro viene ignorato per retrocompatibilità (sempre null nelle chiamate esistenti)
+        // il parametro viene ignorato per retrocompatibilità (sempre null nelle chiamate
+        // esistenti)
         if (idEnte != null) {
             queryStr.append(whereWord).append("dm.idEnte = :idEnte ");
             whereWord = " AND ";
@@ -1218,35 +1233,6 @@ public class DataMartHelper extends GenericHelper {
             map.put((String) row[0], (String) row[1]);
         }
         return map;
-    }
-
-    /**
-     * Recupera in un'unica query la descrizione dello stato interno corrente per un insieme di
-     * richieste.
-     *
-     * @param ids lista di {@code ID_UD_DEL_RICHIESTA} da interrogare
-     *
-     * @return mappa {@code ID_UD_DEL_RICHIESTA -> descrizione stato interno}; le richieste prive di
-     *         stato corrente vengono escluse
-     */
-    public Map<Long, String> getStatiInterniRichieste(List<Long> ids) {
-        Map<Long, String> result = new HashMap<>();
-        if (ids == null || ids.isEmpty()) {
-            return result;
-        }
-        // Legge il codice stato e la sua descrizione dalla tabella di decodifica in un'unica query
-        @SuppressWarnings("unchecked")
-        List<Object[]> rows = getEntityManager().createNativeQuery(
-                "SELECT r.ID_UD_DEL_RICHIESTA, NVL(d.DS_STATO_INTERNO_RICH, d.TI_STATO_INTERNO_RICH) "
-                        + "FROM DM_UD_DEL_RICHIESTE r "
-                        + "JOIN DM_UD_DEL_STATO_RICHIESTA s ON s.ID_STATO_UD_DEL_RICHIESTA = r.ID_STATO_INTERNO_RICH_COR "
-                        + "JOIN DM_UD_DEL_DECOD_STATO_INTERNO d ON d.ID_DECOD_STATO_INTERNO = s.ID_DECOD_STATO_INTERNO "
-                        + "WHERE r.ID_UD_DEL_RICHIESTA IN :ids AND r.ID_STATO_INTERNO_RICH_COR IS NOT NULL")
-                .setParameter("ids", ids).getResultList();
-        for (Object[] row : rows) {
-            result.put(((Number) row[0]).longValue(), (String) row[1]);
-        }
-        return result;
     }
 
     /**

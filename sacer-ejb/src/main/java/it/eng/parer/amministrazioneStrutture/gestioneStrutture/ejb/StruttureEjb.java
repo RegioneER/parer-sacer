@@ -763,7 +763,8 @@ public class StruttureEjb {
 
             OrgCategStrut categStrut = null;
 
-            // Se la struttura di un certo ente che sto modificando è già presente su DB (ovviamente
+            // Se la struttura di un certo ente che sto modificando è già presente su DB
+            // (ovviamente
             // controllo solo se
             // il nome è cambiato...)
             if (struttureHelper.getOrgStrutByName(strutRowBean.getNmStrut(),
@@ -1888,7 +1889,8 @@ public class StruttureEjb {
                 + "associati sono associati a un modello che non \u00E8 definito nell'ambiente di destinazione. "
                 + "Prima di eseguire l'importazione occorre definire il modello";
 
-        // Verifico se sui registri o tipi di unità documentaria che sto importando ci siano dei tag
+        // Verifico se sui registri o tipi di unità documentaria che sto importando ci siano dei
+        // tag
         // DecModelloTipoSerie
         if (registriImportati != null) {
             for (CoppiaRegistri registroNuovo : registriImportati) {
@@ -2122,9 +2124,40 @@ public class StruttureEjb {
                         "Eliminazione della struttura non consentita. E' stato eseguito almeno un versamento di unità documentaria</br>");
             }
 
-            if (corrispondenzeHelper.checkPingRelations(idStrut, 0)) {
-                throw new ParerUserError(
-                        "Eliminazione della struttura non consentita. Sono presenti corrispondenze con versatori di Ping</br>");
+            // MEV #41500 - esistenza corrispondenze in PING su versatori o tipi oggetto
+            List<OrgVCorrPing> versatoreRelations = corrispondenzeHelper
+                    .retrieveOrgVCorrPingList(BigDecimal.valueOf(idStrut), null, null);
+            List<Object[]> tipoOggettoRelations = corrispondenzeHelper
+                    .getPingTipoOggettoRelations(idStrut);
+
+            if (!versatoreRelations.isEmpty() || !tipoOggettoRelations.isEmpty()) {
+                StringBuilder sb = new StringBuilder(
+                        "Eliminazione della struttura non consentita. Sono presenti corrispondenze con i seguenti versatori e/o tipi oggetto di Ping:<br><br>");
+                Set<String> corrispondenze = new LinkedHashSet<>();
+
+                for (OrgVCorrPing corrispondenza : versatoreRelations) {
+                    if ("STRUTTURA".equals(corrispondenza.getTiDichVers())) {
+                        corrispondenze.add("Versatore: "
+                                + (corrispondenza.getNmAmbienteVers() == null ? ""
+                                        : corrispondenza.getNmAmbienteVers() + " - ")
+                                + corrispondenza.getNmVers());
+                    }
+                }
+
+                for (Object[] tipoOggetto : tipoOggettoRelations) {
+                    String ambiente = tipoOggetto[1] == null ? "" : tipoOggetto[1].toString();
+                    String versatore = tipoOggetto[2] == null ? "" : tipoOggetto[2].toString();
+                    String tipoObject = tipoOggetto[3] == null ? "" : tipoOggetto[3].toString();
+                    corrispondenze.add("Tipo oggetto: "
+                            + (ambiente.isEmpty() ? "" : ambiente + " - ")
+                            + versatore + " - " + tipoObject);
+                }
+
+                for (String corrispondenza : corrispondenze) {
+                    sb.append("<br>").append(corrispondenza);
+                }
+                sb.append("</br>");
+                throw new ParerUserError(sb.toString());
             }
 
             // Elimino tutti i registri
@@ -3344,6 +3377,9 @@ public class StruttureEjb {
     public List<String> importaSistemiMigraz(BigDecimal idStrutCorrente, OrgStrut strutExp) {
         List<OrgUsoSistemaMigraz> usoSistemaMigrazExpList = strutExp.getOrgUsoSistemaMigrazs();
         List<String> nmSistemiMigrazNoImpList = new ArrayList<>();
+        logger.info("IMPORTA_SIS_MIGRAZ inizio idStrutCorrente={} idStrutXml={} sistemiNelXml={}",
+                idStrutCorrente, strutExp.getIdStrut(),
+                usoSistemaMigrazExpList == null ? null : usoSistemaMigrazExpList.size());
         // Partendo dagli OrgUsoSistemaMigraz presenti nell'XML...
         for (OrgUsoSistemaMigraz usoSistemaMigrazExp : usoSistemaMigrazExpList) {
             // Entity DecRegistroUnitaDoc da "decorare"
@@ -3360,6 +3396,9 @@ public class StruttureEjb {
 
             // Se il sistema di migrazione NON \u00E8 presente, non proseguo e riporto un messaggio
             if (sistemaMigraz == null) {
+                logger.info(
+                        "IMPORTA_SIS_MIGRAZ sistema={} NON presente su APL_SISTEMA_MIGRAZ: saltato",
+                        nmSistemaMigrazExp);
                 nmSistemiMigrazNoImpList.add(nmSistemaMigrazExp);
             } // altrimenti inserisco la corrispondenza con la struttura in OrgUsoSistemaMigraz
             else {
@@ -3368,6 +3407,9 @@ public class StruttureEjb {
                 usoSis = copiaStruttureEjb.cercaOrgUsoSistemaMigraz(sistemaMigraz,
                         strutturaCorrente);
 
+                logger.info(
+                        "IMPORTA_SIS_MIGRAZ sistema={} presente; associazione gia' esistente={}",
+                        nmSistemaMigrazExp, usoSis != null);
                 if (usoSis == null) {
                     usoSis = new OrgUsoSistemaMigraz();
                     usoSis.setAplSistemaMigraz(sistemaMigraz);
@@ -3375,44 +3417,60 @@ public class StruttureEjb {
 
                     // Se ho inserito un'associazione struttura-sistema di migrazione, inserisco i
                     // dati spec
-                    // UD
-                    List<DecXsdDatiSpec> listUd = datiSpecHelper.retrieveDecXsdDatiSpecList(
-                            BigDecimal.valueOf(strutExp.getIdStrut()),
-                            CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
-                            CostantiDB.TipiEntitaSacer.UNI_DOC.name(), nmSistemaMigrazExp);
+                    // UD (gli XSD sono letti dall'XML importato, non dal DB tramite l'id struttura)
+                    List<DecXsdDatiSpec> listUd = copiaStruttureEjb.getXsdMigrazFromStrut(
+                            strutExp, CostantiDB.TipiEntitaSacer.UNI_DOC.name(),
+                            nmSistemaMigrazExp);
 
                     // DOC
-                    List<DecXsdDatiSpec> listDoc = datiSpecHelper.retrieveDecXsdDatiSpecList(
-                            BigDecimal.valueOf(strutExp.getIdStrut()),
-                            CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
-                            CostantiDB.TipiEntitaSacer.DOC.name(), nmSistemaMigrazExp);
+                    List<DecXsdDatiSpec> listDoc = copiaStruttureEjb.getXsdMigrazFromStrut(
+                            strutExp, CostantiDB.TipiEntitaSacer.DOC.name(), nmSistemaMigrazExp);
 
                     // COMP
-                    List<DecXsdDatiSpec> listComp = datiSpecHelper.retrieveDecXsdDatiSpecList(
-                            BigDecimal.valueOf(strutExp.getIdStrut()),
-                            CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
-                            CostantiDB.TipiEntitaSacer.COMP.name(), nmSistemaMigrazExp);
+                    List<DecXsdDatiSpec> listComp = copiaStruttureEjb.getXsdMigrazFromStrut(
+                            strutExp, CostantiDB.TipiEntitaSacer.COMP.name(), nmSistemaMigrazExp);
 
-                    Set<String> setStr = new HashSet<>();
+                    logger.info(
+                            "IMPORTA_SIS_MIGRAZ sistema={} XSD sorgente: UNI_DOC={} DOC={} COMP={}",
+                            nmSistemaMigrazExp, listUd.size(), listDoc.size(), listComp.size());
                     for (DecXsdDatiSpec ds : listUd) {
 
-                        DecXsdDatiSpec dsNew = copiaStruttureEjb.createDecXsdDatiSpec(ds,
-                                strutturaCorrente);
-                        if (!setStr.add(dsNew.getCdVersioneXsd())) {
+                        DecXsdDatiSpec xsdEsistente = datiSpecHelper.getDecXsdDatiSpec(
+                                idStrutCorrente, CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
+                                CostantiDB.TipiEntitaSacer.UNI_DOC.name(), null, null, null, null,
+                                nmSistemaMigrazExp, ds.getCdVersioneXsd());
+                        logger.info(
+                                "IMPORTA_SIS_MIGRAZ UNI_DOC sistema={} versione={} esistente={}",
+                                nmSistemaMigrazExp, ds.getCdVersioneXsd(), xsdEsistente != null);
+                        if (xsdEsistente == null) {
+                            DecXsdDatiSpec dsNew = copiaStruttureEjb.createDecXsdDatiSpec(ds,
+                                    strutturaCorrente);
                             tipoUnitaDocHelper.getEntityManager().persist(dsNew);
                         }
                     }
                     for (DecXsdDatiSpec ds : listDoc) {
-                        DecXsdDatiSpec dsNew = copiaStruttureEjb.createDecXsdDatiSpec(ds,
-                                strutturaCorrente);
-                        if (!setStr.add(dsNew.getCdVersioneXsd())) {
+                        DecXsdDatiSpec xsdEsistente = datiSpecHelper.getDecXsdDatiSpec(
+                                idStrutCorrente, CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
+                                CostantiDB.TipiEntitaSacer.DOC.name(), null, null, null, null,
+                                nmSistemaMigrazExp, ds.getCdVersioneXsd());
+                        logger.info("IMPORTA_SIS_MIGRAZ DOC sistema={} versione={} esistente={}",
+                                nmSistemaMigrazExp, ds.getCdVersioneXsd(), xsdEsistente != null);
+                        if (xsdEsistente == null) {
+                            DecXsdDatiSpec dsNew = copiaStruttureEjb.createDecXsdDatiSpec(ds,
+                                    strutturaCorrente);
                             tipoUnitaDocHelper.getEntityManager().persist(dsNew);
                         }
                     }
                     for (DecXsdDatiSpec ds : listComp) {
-                        DecXsdDatiSpec dsNew = copiaStruttureEjb.createDecXsdDatiSpec(ds,
-                                strutturaCorrente);
-                        if (!setStr.add(dsNew.getCdVersioneXsd())) {
+                        DecXsdDatiSpec xsdEsistente = datiSpecHelper.getDecXsdDatiSpec(
+                                idStrutCorrente, CostantiDB.TipiUsoDatiSpec.MIGRAZ.name(),
+                                CostantiDB.TipiEntitaSacer.COMP.name(), null, null, null, null,
+                                nmSistemaMigrazExp, ds.getCdVersioneXsd());
+                        logger.info("IMPORTA_SIS_MIGRAZ COMP sistema={} versione={} esistente={}",
+                                nmSistemaMigrazExp, ds.getCdVersioneXsd(), xsdEsistente != null);
+                        if (xsdEsistente == null) {
+                            DecXsdDatiSpec dsNew = copiaStruttureEjb.createDecXsdDatiSpec(ds,
+                                    strutturaCorrente);
                             tipoUnitaDocHelper.getEntityManager().persist(dsNew);
                         }
                     }
@@ -3421,10 +3479,14 @@ public class StruttureEjb {
                     tipoUnitaDocHelper.getEntityManager().flush();
 
                     strutturaCorrente.getOrgUsoSistemaMigrazs().add(usoSis);
+                    logger.info(
+                            "IMPORTA_SIS_MIGRAZ sistema={} associazione e XSD persistiti e flushati",
+                            nmSistemaMigrazExp);
                 }
 
             }
         }
+        logger.info("IMPORTA_SIS_MIGRAZ fine sistemiNonImportati={}", nmSistemiMigrazNoImpList);
         return nmSistemiMigrazNoImpList;
     }
 
@@ -3611,7 +3673,8 @@ public class StruttureEjb {
                             .getDecRegistroUnitaDocByName(tipoStrutUdRegExp.getDecRegistroUnitaDoc()
                                     .getCdRegistroUnitaDoc(), idStrutCorrente);
 
-                    // Se il sistema versante NON è presente nella struttura: il record è importato.
+                    // Se il sistema versante NON è presente nella struttura: il record è
+                    // importato.
                     if (registroUnitaDoc == null) {
                         registroUnitaDoc = inserisciRegistro(idStrutCorrente,
                                 tipoStrutUdRegExp.getDecRegistroUnitaDoc());

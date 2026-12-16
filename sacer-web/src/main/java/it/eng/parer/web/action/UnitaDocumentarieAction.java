@@ -1419,7 +1419,8 @@ public class UnitaDocumentarieAction extends UnitaDocumentarieAbstractAction {
                 }
 
                 if (!getMessageBox().hasError()) {
-                    // Controllo l'obbligatorietÃ di anno o range anni di chiave unitÃ documentaria
+                    // Controllo l'obbligatorietÃ di anno o range anni di chiave unitÃ
+                    // documentaria
                     validator.controllaPresenzaAnno(filtri.getAa_key_unita_doc().parse(),
                             filtri.getAa_key_unita_doc_da().parse(),
                             filtri.getAa_key_unita_doc_a().parse());
@@ -4309,7 +4310,8 @@ public class UnitaDocumentarieAction extends UnitaDocumentarieAbstractAction {
                 String xmlRispAnnulVersClob = annulVersEjb
                         .getXmlRichAnnulVersByTipo(idRichAnnulVers, tiXmlRichAnnulVers);
 
-                // Inserisco nello zippone il CLOB dell'xml di risposta dell'annullamento dell'unità
+                // Inserisco nello zippone il CLOB dell'xml di risposta dell'annullamento
+                // dell'unità
                 // documentaria
                 if (xmlRispAnnulVersClob != null && !xmlRispAnnulVersClob.isEmpty()) {
                     is = new ByteArrayInputStream(
@@ -5429,7 +5431,8 @@ public class UnitaDocumentarieAction extends UnitaDocumentarieAbstractAction {
             }
         }
 
-        // Se ho anche l'unità documentaria, piazzo nello zippone pure i suoi CLOBBI del rapporto di
+        // Se ho anche l'unità documentaria, piazzo nello zippone pure i suoi CLOBBI del rapporto
+        // di
         // versamento
         if (udRB != null) {
             // Ricavo i nomi dei file xml di richiesta e risposta dell'unitÃ documentaria
@@ -6961,7 +6964,8 @@ public class UnitaDocumentarieAction extends UnitaDocumentarieAbstractAction {
                 // urn normalizzato già presente su sistema
                 throw new ParerInternalError("Il numero normalizzato per l'unità documentaria "
                         + MessaggiWSFormat.formattaUrnPartUnitaDoc(chiave) + " della struttura "
-                        + versatore.getEnte() + "/" + versatore.getStruttura() + " è già presente");
+                        + versatore.getEnte() + "/" + versatore.getStruttura()
+                        + " è già presente");
             } else {
                 // cd key normalized (se calcolato)
                 if (StringUtils.isBlank(aroUnitaDoc.getCdKeyUnitaDocNormaliz())) {
@@ -7271,6 +7275,16 @@ public class UnitaDocumentarieAction extends UnitaDocumentarieAbstractAction {
         getForm().getFiltriRicercaDataMart().getId_strut().setDecodeMap(mappaStrut);
         if (idStrutDef != null) {
             getForm().getFiltriRicercaDataMart().getId_strut().setValue(idStrutDef.toString());
+            DecRegistroUnitaDocTableBean tmpTableBeanReg = registroEjb
+                    .getRegistriUnitaDocAbilitati(getUser().getIdUtente(), idStrutDef);
+            DecodeMap mappaRegistro = new DecodeMap();
+            mappaRegistro.populatedMap(tmpTableBeanReg, "cd_registro_unita_doc",
+                    "cd_registro_unita_doc");
+            getForm().getFiltriRicercaDataMart().getCd_registro_key_unita_doc()
+                    .setDecodeMap(mappaRegistro);
+        } else {
+            getForm().getFiltriRicercaDataMart().getCd_registro_key_unita_doc()
+                    .setDecodeMap(new DecodeMap());
         }
         getForm().getFiltriRicercaDataMart().getTi_mot_cancellazione()
                 .setDecodeMap(ComboGetter.getMappaTiMotCancellazione());

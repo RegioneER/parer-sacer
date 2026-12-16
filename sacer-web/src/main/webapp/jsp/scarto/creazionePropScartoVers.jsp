@@ -287,6 +287,7 @@
                 <slf:section name="<%=ScartoForm.RispostaAutorizzazioneSection.NAME%>" styleClass="importantContainer">
                     <sl:pulsantiera>
                         <slf:lblField name="<%=ScartoForm.CreazionePropScartoVers.REGISTRA_AUTORIZZAZIONE%>" colSpan="1" />
+                        <sl:newLine />
                         <slf:lblField name="<%=ScartoForm.CreazionePropScartoVers.ANNULLA_PROPOSTA_SCARTO%>" colSpan="1" />
                     </sl:pulsantiera>
                     <sl:newLine />

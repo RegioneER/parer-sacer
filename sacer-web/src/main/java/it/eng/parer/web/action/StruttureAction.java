@@ -1117,7 +1117,8 @@ public class StruttureAction extends StruttureAbstractAction {
             } // Se checcio una ParerUserError in ogni caso ricarico il dettaglio
               // per altre eventuali eccezioni invece non deve ricaricare il dettaglio
             catch (ParerUserError e) {
-                // Se è presente l'id strut, significa che l'importa/duplica è andato a buon fine e
+                // Se è presente l'id strut, significa che l'importa/duplica è andato a buon fine
+                // e
                 // quindi l'errore
                 // riguarda la parte relativa ai tipi serie
                 if (strutRowBean.getIdStrut() != null) {
@@ -6330,10 +6331,12 @@ public class StruttureAction extends StruttureAbstractAction {
                 Map<String, String> strutErrorSisVers = (Map<String, String>) report[5];
 
                 getMessageBox()
-                        .addInfo("Numero delle strutture su cui l'operazione è andata a buon fine: "
-                                + (struttureDaElaborare.size()
-                                        - (strutErrorGenerico.size() + strutErrorSisVers.size()))
-                                + "<br>");
+                        .addInfo(
+                                "Numero delle strutture su cui l'operazione è andata a buon fine: "
+                                        + (struttureDaElaborare.size()
+                                                - (strutErrorGenerico.size()
+                                                        + strutErrorSisVers.size()))
+                                        + "<br>");
                 getMessageBox()
                         .addInfo("Numero delle strutture su cui l'operazione è andata in errore: "
                                 + (strutErrorGenerico.size() + strutErrorSisVers.size()) + "<br>");
@@ -7329,7 +7332,8 @@ public class StruttureAction extends StruttureAbstractAction {
                 .getEnteConvenzOrgList().getTable().getCurrentRow();
         BigDecimal idEnteConvenzOrg = row.getIdEnteConvenzOrg();
         int riga = getForm().getEnteConvenzOrgList().getTable().getCurrentRowIndex();
-        // Controllo che l'associazione non sia l'unica presente. In tal caso, l'eliminazione non Ã¨
+        // Controllo che l'associazione non sia l'unica presente. In tal caso, l'eliminazione non
+        // Ã¨
         // consentita
         if (getForm().getEnteConvenzOrgList().getTable().size() == 1) {
             getMessageBox().addError(
@@ -8131,7 +8135,8 @@ public class StruttureAction extends StruttureAbstractAction {
             try {
                 // Non Ã¨ un tentativo di inserimento, quindi reindirizzo alla pagina di dettaglio
                 // (non
-                // si puÃ² inserire questa entitÃ  da Sacer, ma il controllo lo metto ugualmente per
+                // si puÃ² inserire questa entitÃ  da Sacer, ma il controllo lo metto ugualmente
+                // per
                 // eventuali sviluppi futuri)
                 StruttureForm form = initDocumentoProcessoConservDetail();
                 /*

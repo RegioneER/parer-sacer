@@ -1401,7 +1401,8 @@ public class FascicoliAction extends FascicoliAbstractAction {
                 String xmlRispAnnulVersClob = annulVersEjb
                         .getXmlRichAnnulVersByTipo(idRichAnnulVers, tiXmlRichAnnulVers);
 
-                // Inserisco nello zippone il CLOB dell'xml di risposta dell'annullamento dell'unità
+                // Inserisco nello zippone il CLOB dell'xml di risposta dell'annullamento
+                // dell'unità
                 // documentaria
                 if (xmlRispAnnulVersClob != null && !xmlRispAnnulVersClob.isEmpty()) {
                     is = new ByteArrayInputStream(xmlRispAnnulVersClob.getBytes("UTF-8"));

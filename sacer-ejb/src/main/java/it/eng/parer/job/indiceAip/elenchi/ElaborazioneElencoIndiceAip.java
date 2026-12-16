@@ -661,7 +661,8 @@ public class ElaborazioneElencoIndiceAip {
                 // urn normalizzato già presente su sistema
                 throw new ParerInternalError("Il numero normalizzato per l'unità documentaria "
                         + MessaggiWSFormat.formattaUrnPartUnitaDoc(chiave) + " della struttura "
-                        + versatore.getEnte() + "/" + versatore.getStruttura() + " è già presente");
+                        + versatore.getEnte() + "/" + versatore.getStruttura()
+                        + " è già presente");
             } else {
                 // cd key normalized (se calcolato)
                 if (StringUtils.isBlank(aroUnitaDoc.getCdKeyUnitaDocNormaliz())) {

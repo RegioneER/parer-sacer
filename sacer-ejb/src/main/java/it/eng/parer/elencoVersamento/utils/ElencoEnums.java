@@ -226,7 +226,8 @@ public class ElencoEnums {
         // COMP_SURPLUS("L'aggiunta all'elenco di un ulteriore componente supererebbe il numero
         // massimo di componenti"),
         ELENCO_EXPIRED("Elenco di versamento scaduto"), MANUAL_CLOSING("Chiusura manuale"),
-        ELENCO_CHIUSURA_ANTICIP("Chiusura anticipata per scadenza termini conservazione fiscale.‚Äù");
+        ELENCO_CHIUSURA_ANTICIP(
+                "Chiusura anticipata per scadenza termini conservazione fiscale.‚Ä?");
 
         private final String message;
 

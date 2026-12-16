@@ -91,7 +91,8 @@ public class AltriStatusMonitor {
             tmpAltro.setStato(MonitorSondeGenEsiti.OK.name());
         } else {
             tmpAltro.setStato(
-                    MonitorSondeGenEsiti.ERROR.name() + "|Il database Oracle non è raggiungibile ");
+                    MonitorSondeGenEsiti.ERROR.name()
+                            + "|Il database Oracle non è raggiungibile ");
             log.error("Errore: Il database Oracle non è raggiungibile");
         }
         listaMon.add(tmpAltro);

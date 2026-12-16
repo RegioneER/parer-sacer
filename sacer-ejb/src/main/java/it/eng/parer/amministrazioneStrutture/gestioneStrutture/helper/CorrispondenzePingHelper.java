@@ -103,4 +103,23 @@ public class CorrispondenzePingHelper extends GenericHelper {
         return !list.isEmpty();
     }
 
+    public List<Object[]> getPingTipoOggettoRelations(long idStrut) {
+        String sql = "SELECT DISTINCT dto.id_dich_vers_sacer_tipo_obj, "
+                + "av.nm_ambiente_vers, v.nm_vers, t.nm_tipo_object "
+                + "FROM sacer_ping.pig_dich_vers_sacer_tipo_obj dto "
+                + "JOIN sacer_iam.usr_organiz_iam u "
+                + "  ON u.id_organiz_iam = dto.id_organiz_iam "
+                + "JOIN sacer_ping.pig_tipo_object t "
+                + "  ON t.id_tipo_object = dto.id_tipo_object "
+                + "JOIN sacer_ping.pig_vers v "
+                + "  ON v.id_vers = t.id_vers "
+                + "JOIN sacer_ping.pig_ambiente_vers av "
+                + "  ON av.id_ambiente_vers = v.id_ambiente_vers "
+                + "WHERE u.id_organiz_applic = :idStrut "
+                + "AND dto.ti_dich_vers = 'STRUTTURA' ";
+
+        Query query = getEntityManager().createNativeQuery(sql);
+        query.setParameter("idStrut", idStrut);
+        return query.getResultList();
+    }
 }

@@ -41,7 +41,8 @@ import org.slf4j.LoggerFactory;
         @ActivationConfigProperty(propertyName = "destinationType", propertyValue = "javax.jms.Queue"),
         @ActivationConfigProperty(propertyName = "destination", propertyValue = "jms/queue/IndiceAipUnitaDocQueue"),
         // MEV#30195
-        @ActivationConfigProperty(propertyName = "transactionTimeout", propertyValue = "7200")
+        // timeout aumentato da 7200 a 9000 secondi con MEV#41401
+        @ActivationConfigProperty(propertyName = "transactionTimeout", propertyValue = "9000")
         // end MEV#30195
 })
 @TransactionManagement(TransactionManagementType.CONTAINER)

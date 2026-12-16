@@ -131,7 +131,8 @@ public class MonitoraggioEjb {
                         monitoraggioHelper.saveFlVerificatiNonRisolubili(idSesErr, "1", "0");
                     }
                 } else {
-                    // Metti il flag flNonRisolubile a "null" visto che è l'unica opzione consentita
+                    // Metti il flag flNonRisolubile a "null" visto che è l'unica opzione
+                    // consentita
                     monitoraggioHelper.saveFlVerificatiNonRisolubili(idSesErr, "0", null);
                 }
             }

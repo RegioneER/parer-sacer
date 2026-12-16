@@ -291,7 +291,8 @@ public class ElaborazioneRigaIndiceAipDaElab {
                 // urn normalizzato già presente su sistema
                 throw new ParerInternalError("Il numero normalizzato per l'unità documentaria "
                         + MessaggiWSFormat.formattaUrnPartUnitaDoc(chiave) + " della struttura "
-                        + versatore.getEnte() + "/" + versatore.getStruttura() + " è già presente");
+                        + versatore.getEnte() + "/" + versatore.getStruttura()
+                        + " è già presente");
             } else {
                 // cd key normalized (se calcolato)
                 if (StringUtils.isBlank(aroUnitaDoc.getCdKeyUnitaDocNormaliz())) {
@@ -573,7 +574,8 @@ public class ElaborazioneRigaIndiceAipDaElab {
         setFlagFasFascicoliDaAggiornare(aroUnitaDoc.getIdUnitaDoc());
 
         // MEV#24597
-        // Aggiorno le note dell'unità documentaria settando l’identificativo che segnala la prima
+        // Aggiorno le note dell'unità documentaria settando l’identificativo che segnala la
+        // prima
         // versione
         // dell'indice aip in cui è contenuta la nota
         for (AroNotaUnitaDoc aroNotaUnitaDoc : aroUnitaDoc.getAroNotaUnitaDocs()) {

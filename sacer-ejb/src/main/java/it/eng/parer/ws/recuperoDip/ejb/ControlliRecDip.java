@@ -270,7 +270,8 @@ public class ControlliRecDip {
                                 + compRecDip.getEstensioneFile() + " (" + compRecDip.getMimeType()
                                 + ")");
 
-                if (aroCompDoc.getDecTipoRapprComp().getDecFormatoFileDocConv() != null) { // c'è un
+                if (aroCompDoc.getDecTipoRapprComp().getDecFormatoFileDocConv() != null) { // c'è
+                                                                                           // un
                     // convertitore,
                     // devo
                     // recuperarlo
@@ -283,7 +284,8 @@ public class ControlliRecDip {
                             break;
                         } else if (aroSubComp.getDecTipoCompDoc().getTiUsoCompDoc()
                                 .equals(CostantiDB.TipoUsoComponente.RAPPRESENTAZIONE)) {
-                            // il convertitore è il componente di tipo FILE del documento principale
+                            // il convertitore è il componente di tipo FILE del documento
+                            // principale
                             // dell'UD riferita...
                             javax.persistence.Query queryRif = null;
                             String queryStrRif = "select comp_doc " + "from AroUnitaDoc ud "

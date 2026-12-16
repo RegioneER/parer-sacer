@@ -960,7 +960,7 @@ public class AmbienteEjb {
         for (UsrVAbilEnteSacerXstrut enteAbil : entiAbilitati) {
             // MEV#20463: filtro gli enti validi alla data, (La validità di un ente e’ definita
             // dall’intervallo “Data
-            // inizio validità” e “Data fine validità”, estremi compresi)
+            // inizio validità�? e “Data fine validità�?, estremi compresi)
             OrgEnte ente = ambienteHelper.findById(OrgEnte.class,
                     enteAbil.getUsrVAbilEnteSacerXstrutId().getIdOrganizApplic().longValue());
             if (!ente.getDtIniVal().after(currentDate)
@@ -1651,6 +1651,7 @@ public class AmbienteEjb {
     public List<IamEnteConvenzDaAllinea> saveEnteConvenzOrg(LogParam param,
             BigDecimal idEnteConvenzOrg, BigDecimal idStrut, BigDecimal idEnteConvenz,
             Date dtIniVal, Date dtFineVal) throws ParerUserError {
+
         log.debug("Eseguo il salvataggio dell'ente convenzionato");
         List<IamEnteConvenzDaAllinea> enteConvenzDaAllineaList = new ArrayList<>();
         SIOrgEnteConvenzOrg enteConvenzOrg = null;
@@ -1885,7 +1886,14 @@ public class AmbienteEjb {
         // Recupero tutte le associazioni ente convenzionato - struttura SACER
         List<SIOrgEnteConvenzOrg> associazioniStrutturaEnteConvenzionatoList = ambienteHelper
                 .retrieveSIOrgEnteConvenzOrg(idStrut);
-        // Trasformo la lista in mappa: chiave --> la più recente ha la data di inizio validità più
+
+        if (associazioniStrutturaEnteConvenzionatoList == null
+                || associazioniStrutturaEnteConvenzionatoList.isEmpty()) {
+            return null;
+        }
+
+        // Trasformo la lista in mappa: chiave --> la più recente ha la data di inizio validità
+        // più
         // vicina alla data
         // corrente, valore --> id_ente_convenz_org
         Map<Date, Long> mappa = new HashMap<>();

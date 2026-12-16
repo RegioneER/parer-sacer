@@ -153,7 +153,8 @@ public class CalcoloEstrazioneAsync {
         String cdErrore = "";
         // ricavo la struttura
         OrgStrut struttura = calcoloHelper.findById(OrgStrut.class, idStrut);
-        // Il sistema logga l’inizio di una nuova richiesta di calcolo estrazione AIP sulla tabella
+        // Il sistema logga l’inizio di una nuova richiesta di calcolo estrazione AIP sulla
+        // tabella
         // ARO_RICHIESTA_RA
         AroRichiestaRa richiestaRa = calcoloHelper.writeAtomicAroRichiestaRa(idStrut);
         // Vista per verificare che tutte le ud, le serie e i fascicoli appartenenti all'ente

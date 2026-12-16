@@ -849,7 +849,8 @@ public class MonitoraggioFascicoliAction extends MonitoraggioFascicoliAbstractAc
             log.error("Errore in download " + ExceptionUtils.getRootCauseMessage(ex), ex);
             getMessageBox().addError("Errore inatteso nella preparazione del download<br/>");
         } finally {
-            // MAC 37610: Rimossa la parte di codice che chiudeva i flussi nel blocco finally poiché
+            // MAC 37610: Rimossa la parte di codice che chiudeva i flussi nel blocco finally
+            // poiché
             // il
             // try-with-resources si occupa automaticamente della chiusura
             if (getMessageBox().hasError()) {

@@ -259,7 +259,8 @@ public class ScartoValidator extends TypeValidator {
             if (finalAnnoDa != null && finalAnnoA != null
                     && finalAnnoDa.compareTo(finalAnnoA) > 0) {
                 getMessageBox()
-                        .addError("Range Anno: 'Anno Da' non può essere maggiore di 'Anno A'</br>");
+                        .addError(
+                                "Range Anno: 'Anno Da' non può essere maggiore di 'Anno A'</br>");
             }
             if (finalNumeroDa != null && finalNumeroA != null
                     && finalNumeroDa.compareTo(finalNumeroA) > 0) {

@@ -1,12 +1,13 @@
-## 10.23.0 (23-10-2026)
+## 10.24.0 (16-12-2026)
 
-### Bugfix: 1
-- [#41170](https://parermine.regione.emilia-romagna.it/issues/41170) Mancanza login per accedere ai tool di lab
+### Bugfix: 5
+- [#41550](https://parermine.regione.emilia-romagna.it/issues/41550) Correzione procedura di importazione sistemi di migrazione
+- [#41532](https://parermine.regione.emilia-romagna.it/issues/41532) Correzione ricerca cancellazioni per gestione corretta dei filtri di ricerca
+- [#41453](https://parermine.regione.emilia-romagna.it/issues/41453) Risoluzione errore critico nel tentativo di ordinare il risultato della ricerca avanzata UD
+- [#40913](https://parermine.regione.emilia-romagna.it/issues/40913) Correttive sulla proposta di scarto
+- [#31270](https://parermine.regione.emilia-romagna.it/issues/31270) Gestione della concorrenza nella chiusura automatica degli elenchi fiscali
 
-### Novità: 6
-- [#41290](https://parermine.regione.emilia-romagna.it/issues/41290) Gestione file vettoriali (shapefile) con estensione doppia
-- [#41220](https://parermine.regione.emilia-romagna.it/issues/41220) Patch di sicurezza (aggiornamenti Settembre 2026)
-- [#41095](https://parermine.regione.emilia-romagna.it/issues/41095) Rimozione gestione tabella dati specifici originaria
-- [#41027](https://parermine.regione.emilia-romagna.it/issues/41027) Importa parametri: modifica agli elementi caricati nel menù tipi documento 
-- [#41009](https://parermine.regione.emilia-romagna.it/issues/41009) Gestione del calcolo dell'urn nei casi non coperti
-- [#34884](https://parermine.regione.emilia-romagna.it/issues/34884) Aggiungere il filtro Numero contiene alla ricerca sui Collegamenti nella Ricerca avanzata delle UD
+### Novità: 3
+- [#41500](https://parermine.regione.emilia-romagna.it/issues/41500) Aggiunta del controllo delle corrispondenze Sacer sui tipo oggetto di ping
+- [#41401](https://parermine.regione.emilia-romagna.it/issues/41401) Aumento del timeout per MDB di Creazione Indice Aip
+- [#41292](https://parermine.regione.emilia-romagna.it/issues/41292) Revisione del Disciplinare tecnico

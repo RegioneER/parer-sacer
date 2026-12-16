@@ -284,7 +284,8 @@ public class ValidazioneFascicoliEjb {
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     private void annullaFascicoloPerUdAnnullata(long idStrutCorrente, long idFascicolo,
             BigDecimal aaFascicolo, String cdKeyFascicolo) throws ParerInternalError {
-        // Determino l’insieme delle unità doc appartenenti al fascicolo con stato di conservazione
+        // Determino l’insieme delle unità doc appartenenti al fascicolo con stato di
+        // conservazione
         // = ANNULLATA
         // e preparo una stringa con la concatenazione degli estremi delle ud annullate contenute
         // nel fascicolo
@@ -304,7 +305,8 @@ public class ValidazioneFascicoliEjb {
                         + udAnnullataFascicolo.getCdKeyUnitaDoc() + ";\n ";
             }
 
-            // Ricavo l'utente che ha definito la più recente richiesta di annullamento con cui sono
+            // Ricavo l'utente che ha definito la più recente richiesta di annullamento con cui
+            // sono
             // state annullate le
             // ud
             // (lo ricavo tramite ARO_STATO_RICH_ANNUL_VERS con stato APERTA)
@@ -541,7 +543,8 @@ public class ValidazioneFascicoliEjb {
                         CostantiDB.StatoConservazioneUnitaDoc.VERSAMENTO_IN_ARCHIVIO.name());
                 // Per ogni unità doc del fascicolo
                 for (AroUnitaDoc ud : udList) {
-                    // Determino la versione più recente dell'indice AIP dell'unità doc (quella con
+                    // Determino la versione più recente dell'indice AIP dell'unità doc (quella
+                    // con
                     // progressivo
                     // maggiore)
                     AroVerIndiceAipUd ultimaVersione = vfHelper

@@ -258,7 +258,8 @@ public class ControlliWS {
                 tmpLogDto.setDsEvento("WS, " + e.getDescrizioneErrore());
             } else if (e.getCodiceErrore().equals(AuthWSException.CodiceErrore.LOGIN_FALLITO)
                     && StringUtils.isNotBlank(password)) {
-                // se l'autenticazione fallisce, devo capire se è stato sbagliata la password oppure
+                // se l'autenticazione fallisce, devo capire se è stato sbagliata la password
+                // oppure
                 // non esiste l'utente. Provo a caricarlo e verifico la cosa.
                 String queryStr = "select count(iu) from IamUser iu where iu.nmUserid = :nmUseridIn";
                 Query query = entityManager.createQuery(queryStr);

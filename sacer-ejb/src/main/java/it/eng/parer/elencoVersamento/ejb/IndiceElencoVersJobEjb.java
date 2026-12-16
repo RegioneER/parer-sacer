@@ -292,7 +292,8 @@ public class IndiceElencoVersJobEjb {
     }
 
     private void manageValid(ElvElencoVer elenco) {
-        // iv) aggiorno l'elenco valorizzando la data di firma, il tipo di validazione e la modalità
+        // iv) aggiorno l'elenco valorizzando la data di firma, il tipo di validazione e la
+        // modalità
         // con i valori
         // definiti dall'elenco.
         log.debug("manageValid");

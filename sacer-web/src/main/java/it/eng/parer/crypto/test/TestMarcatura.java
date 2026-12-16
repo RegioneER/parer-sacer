@@ -171,7 +171,7 @@ public class TestMarcatura extends HttpServlet {
                     }
                     os.flush();
                 } // Chiusura automatica stream
-                // Corretto il problema del 404 nel test mimetype
+                  // Corretto il problema del 404 nel test mimetype
             } else if (contTika != null) {
                 String detectMimeType = ejbFormati
                         .detectMimeType(Files.readAllBytes(contTika.toPath()));

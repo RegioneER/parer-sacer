@@ -613,7 +613,8 @@ public class RecuperoPrsr {
                         }
                         break;
                     case DOC_DIP:
-                        // se il riferimento è ad un sottocomponente lo tratto come un componente, e
+                        // se il riferimento è ad un sottocomponente lo tratto come un componente,
+                        // e
                         // non trovo nulla
                         recupero.getParametriRecupero()
                                 .setTipoEntitaSacer(CostantiDB.TipiEntitaRecupero.COMP_DIP);

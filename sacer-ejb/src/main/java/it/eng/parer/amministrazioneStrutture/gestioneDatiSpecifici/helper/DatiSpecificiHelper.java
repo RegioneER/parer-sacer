@@ -587,7 +587,7 @@ public class DatiSpecificiHelper extends GenericHelper {
         String clause = " AND ";
         StringBuilder queryStr = new StringBuilder(
                 "SELECT xsdDatiSpec FROM DecXsdDatiSpec xsdDatiSpec "
-                        + "WHERE xsdDatiSpec.orgStrut = :strut"
+                        + "WHERE xsdDatiSpec.orgStrut = :strut "
                         + "AND xsdDatiSpec.tiUsoXsd = :tiUsoXsd "
                         + "AND xsdDatiSpec.tiEntitaSacer = :tiEntitaSacer ");
 

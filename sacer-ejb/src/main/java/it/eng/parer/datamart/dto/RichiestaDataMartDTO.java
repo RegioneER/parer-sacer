@@ -28,11 +28,20 @@ public class RichiestaDataMartDTO implements java.io.Serializable {
     private Date dtEvasione;
     private String tiStatoRichiesta;
     private Long totalUnitaDocumentarie; // Campo calcolato dal COUNT
+    private String dsStatoInternoRich; // Descrizione dello stato interno corrente
 
     // È FONDAMENTALE avere un costruttore con tutti i campi nello stesso ordine della SELECT
     public RichiestaDataMartDTO(Long idUdDelRichiesta, BigDecimal idRichiesta, String cdRichiesta,
             String tiMotCancellazione, String dsMotCancellazione, Date dtCreazione, Date dtEvasione,
             String tiStatoRichiesta, Long totalUnitaDocumentarie) {
+        this(idUdDelRichiesta, idRichiesta, cdRichiesta, tiMotCancellazione, dsMotCancellazione,
+                dtCreazione, dtEvasione, tiStatoRichiesta, totalUnitaDocumentarie, null);
+    }
+
+    public RichiestaDataMartDTO(Long idUdDelRichiesta, BigDecimal idRichiesta, String cdRichiesta,
+            String tiMotCancellazione, String dsMotCancellazione, Date dtCreazione, Date dtEvasione,
+            String tiStatoRichiesta, Long totalUnitaDocumentarie, String dsStatoInternoRich) {
+        this.dsStatoInternoRich = dsStatoInternoRich;
         this.idUdDelRichiesta = idUdDelRichiesta;
         this.idRichiesta = idRichiesta;
         this.cdRichiesta = cdRichiesta;
@@ -114,6 +123,14 @@ public class RichiestaDataMartDTO implements java.io.Serializable {
 
     public void setTotalUnitaDocumentarie(Long totalUnitaDocumentarie) {
         this.totalUnitaDocumentarie = totalUnitaDocumentarie;
+    }
+
+    public String getDsStatoInternoRich() {
+        return dsStatoInternoRich;
+    }
+
+    public void setDsStatoInternoRich(String dsStatoInternoRich) {
+        this.dsStatoInternoRich = dsStatoInternoRich;
     }
 
 }

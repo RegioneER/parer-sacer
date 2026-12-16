@@ -154,7 +154,8 @@ public class CodaIndiciAipUdDaElabEjb {
                         almenoUnaUd = true;
                     } else {
                         LOG.info(JOB_NAME + " - struttura id " + idStruttura + ": processate "
-                                + totMessiInCoda + " unità documentarie dei " + elenchiPerAip.size()
+                                + totMessiInCoda + " unità documentarie dei "
+                                + elenchiPerAip.size()
                                 + " elenchi trovati da processare con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB");
                         return totMessiInCoda;
                     }

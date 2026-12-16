@@ -158,7 +158,8 @@ public class ScartoAction extends ScartoAbstractAction {
                 AroVRicPropScartoVersRowBean row = (AroVRicPropScartoVersRowBean) getForm()
                         .getPropScartoVersList().getTable().getCurrentRow();
                 BigDecimal idPropScartoVers = row.getIdPropScartoVers();
-                loadDettaglioProposta(idPropScartoVers);
+                loadDatiDettaglioProposta(idPropScartoVers);
+                initDettaglioProposta(ModalitaInitScarto.VIEW, ModalitaInitScarto.VIEW);
                 getForm().getCreazionePropScartoVers().setStatus(Status.view);
                 getForm().getPropScartoVersList().setStatus(Status.view);
             }
@@ -244,15 +245,10 @@ public class ScartoAction extends ScartoAbstractAction {
         }
     }
 
-    private void loadDettaglioProposta(BigDecimal idPropScartoVers) throws EMFError {
-        // Carica i dati della proposta PRIMA di initPropScartoVers, così lo stato è già
-        // popolato quando initPropScartoVers decide quali pulsanti mostrare
+    private void loadDatiDettaglioProposta(BigDecimal idPropScartoVers) throws EMFError {
         AroVRicPropScartoVersRowBean detailRow = scartoEjb
                 .getAroVRicPropScartoVersRowBean(idPropScartoVers, getUser().getIdUtente());
         getForm().getCreazionePropScartoVers().copyFromBean(detailRow);
-
-        initPropScartoVers(ModalitaInitScarto.VIEW);
-        initGestioneItemPropScartoVers(ModalitaInitScarto.VIEW);
 
         // Carica i totali degli item (num ud, num fascioli, num serie) della proposta
         long numUdInProposta = scartoEjb.getNumeroItemProposta(idPropScartoVers,
@@ -277,6 +273,13 @@ public class ScartoAction extends ScartoAbstractAction {
 
     }
 
+    private void initDettaglioProposta(ModalitaInitScarto modalitaProp,
+            ModalitaInitScarto modalitaGestioneItem) throws EMFError {
+        // I dati devono essere già stati caricati nel form prima di inizializzare la UI.
+        initPropScartoVers(modalitaProp);
+        initGestioneItemPropScartoVers(modalitaGestioneItem);
+    }
+
     @Override
     public void undoDettaglio() throws EMFError {
         String publisher = getLastPublisher();
@@ -299,7 +302,8 @@ public class ScartoAction extends ScartoAbstractAction {
                 && getForm().getPropScartoVersList().getStatus().equals(Status.update)) {
             BigDecimal idPropScartoVers = getForm().getCreazionePropScartoVers()
                     .getId_prop_scarto_vers().parse();
-            loadDettaglioProposta(idPropScartoVers);
+            loadDatiDettaglioProposta(idPropScartoVers);
+            initDettaglioProposta(ModalitaInitScarto.VIEW, ModalitaInitScarto.VIEW);
             getForm().getCreazionePropScartoVers().setStatus(Status.view);
             getForm().getPropScartoVersList().setStatus(Status.view);
             forwardToPublisher(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
@@ -433,17 +437,6 @@ public class ScartoAction extends ScartoAbstractAction {
                 getForm().getRichScartoVersDetail().setViewMode();
                 getForm().getRichScartoVersDetail().getBl_file().setEditMode();
                 getForm().getRichScartoVersList().setStatus(Status.view);
-            } else if (publisherName.equals(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS)) {
-                try {
-                    // loadDettaglioProposta chiama internamente copyFromBean (che carica lo stato),
-                    // initPropScartoVers(VIEW) e initGestioneItemPropScartoVers(VIEW)
-                    loadDettaglioProposta(getForm().getCreazionePropScartoVers()
-                            .getId_prop_scarto_vers().parse());
-                    getForm().getCreazionePropScartoVers().setStatus(Status.view);
-                    getForm().getPropScartoVersList().setStatus(Status.view);
-                } catch (EMFError ex) {
-                    log.error(ex.getDescription(), ex);
-                }
             } else if (publisherName.equals(Application.Publisher.RICHIESTA_AUT_PROP_SCARTO_VERS)) {
                 getForm().getRichiestaAutPropScartoVers().setEditMode();
                 getForm().getRichiestaAutPropScartoVers().getId_prop_scarto_vers().setViewMode();
@@ -733,7 +726,8 @@ public class ScartoAction extends ScartoAbstractAction {
             return;
         }
         if (CostantiDB.TiStatoPropScartoVers.AUTORIZZATA.name().equals(statoCorrente)) {
-            getMessageBox().addError("La proposta è già autorizzata: non è possibile modificarla.");
+            getMessageBox()
+                    .addError("La proposta è già autorizzata: non è possibile modificarla.");
             forwardToPublisher(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
             return;
         }
@@ -777,59 +771,65 @@ public class ScartoAction extends ScartoAbstractAction {
 
     @Override
     public void salvaRichiestaAutorizzazione() throws EMFError {
-        getForm().getRichiestaAutPropScartoVers().post(getRequest());
+        if (getForm().getRichiestaAutPropScartoVers().postAndValidate(getRequest(),
+                getMessageBox())) {
 
-        BigDecimal idPropScartoVers = getForm().getRichiestaAutPropScartoVers()
-                .getId_prop_scarto_vers().parse();
-        String ntAutorita = getForm().getRichiestaAutPropScartoVers().getNt_autorita().getValue();
-
-        boolean useRegistroEsterno = "1".equals(
-                getForm().getRichiestaAutPropScartoVers().getFl_registro_esterno_rich().getValue());
-        String cdRegistroRichAut;
-        if (useRegistroEsterno) {
-            cdRegistroRichAut = getForm().getRichiestaAutPropScartoVers()
-                    .getCd_registro_rich_aut_esterno().getValue();
-            if (StringUtils.isBlank(cdRegistroRichAut)) {
-                getMessageBox().addError("Il campo 'Registro esterno' è obbligatorio.");
-            }
-        } else {
-            cdRegistroRichAut = getForm().getRichiestaAutPropScartoVers().getCd_registro_rich_aut()
+            BigDecimal idPropScartoVers = getForm().getRichiestaAutPropScartoVers()
+                    .getId_prop_scarto_vers().parse();
+            String ntAutorita = getForm().getRichiestaAutPropScartoVers().getNt_autorita()
                     .getValue();
-            if (StringUtils.isBlank(cdRegistroRichAut)) {
-                getMessageBox().addError("Il campo 'Registro' è obbligatorio.");
+
+            boolean useRegistroEsterno = "1".equals(
+                    getForm().getRichiestaAutPropScartoVers().getFl_registro_esterno_rich()
+                            .getValue());
+            String cdRegistroRichAut;
+            if (useRegistroEsterno) {
+                cdRegistroRichAut = getForm().getRichiestaAutPropScartoVers()
+                        .getCd_registro_rich_aut_esterno().getValue();
+                if (StringUtils.isBlank(cdRegistroRichAut)) {
+                    getMessageBox().addError("Il campo 'Registro esterno' è obbligatorio.");
+                }
+            } else {
+                cdRegistroRichAut = getForm().getRichiestaAutPropScartoVers()
+                        .getCd_registro_rich_aut()
+                        .getValue();
+                if (StringUtils.isBlank(cdRegistroRichAut)) {
+                    getMessageBox().addError("Il campo 'Registro' è obbligatorio.");
+                }
             }
-        }
 
-        BigDecimal aaRichAut = getForm().getRichiestaAutPropScartoVers().getAa_rich_aut().parse();
-        String cdRichAut = getForm().getRichiestaAutPropScartoVers().getCd_rich_aut().getValue();
+            BigDecimal aaRichAut = getForm().getRichiestaAutPropScartoVers().getAa_rich_aut()
+                    .parse();
+            String cdRichAut = getForm().getRichiestaAutPropScartoVers().getCd_rich_aut()
+                    .getValue();
 
-        if (StringUtils.isBlank(ntAutorita)) {
-            getMessageBox().addError("Il campo 'Autorità' è obbligatorio.");
-        }
-        if (aaRichAut == null) {
-            getMessageBox().addError("Il campo 'Anno' è obbligatorio.");
-        }
-        if (StringUtils.isBlank(cdRichAut)) {
-            getMessageBox().addError("Il campo 'Numero' è obbligatorio.");
-        }
+            if (StringUtils.isBlank(ntAutorita)) {
+                getMessageBox().addError("Il campo 'Autorità' è obbligatorio.");
+            }
+            if (aaRichAut == null) {
+                getMessageBox().addError("Il campo 'Anno' è obbligatorio.");
+            }
+            if (StringUtils.isBlank(cdRichAut)) {
+                getMessageBox().addError("Il campo 'Numero' è obbligatorio.");
+            }
 
-        if (!getMessageBox().hasError()) {
-            try {
-                scartoEjb.avviaRichiestaAutorizzazione(idPropScartoVers, ntAutorita,
-                        cdRegistroRichAut, aaRichAut, cdRichAut, getUser().getIdUtente());
-                getMessageBox().addInfo(
-                        "Richiesta di autorizzazione avviata. La proposta è ora in stato DA_AUTORIZZARE.");
-                loadDettaglioProposta(idPropScartoVers);
-                initPropScartoVers(ModalitaInitScarto.MOD);
-                // Stato ora DA_AUTORIZZARE: items in sola lettura, nessuna modifica consentita
-                initGestioneItemPropScartoVers(ModalitaInitScarto.VIEW);
-                getForm().getCreazionePropScartoVers().setStatus(Status.view);
-                getForm().getPropScartoVersList().setStatus(Status.view);
-                goBackTo(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
-                return;
-            } catch (ParerUserError ex) {
-                log.error(ex.getDescription(), ex);
-                getMessageBox().addError(ex.getDescription());
+            if (!getMessageBox().hasError()) {
+                try {
+                    scartoEjb.avviaRichiestaAutorizzazione(idPropScartoVers, ntAutorita,
+                            cdRegistroRichAut, aaRichAut, cdRichAut, getUser().getIdUtente());
+                    getMessageBox().addInfo(
+                            "Richiesta di autorizzazione avviata. La proposta è ora in stato DA_AUTORIZZARE.");
+                    loadDatiDettaglioProposta(idPropScartoVers);
+                    // Stato ora DA_AUTORIZZARE: items in sola lettura, nessuna modifica consentita
+                    initDettaglioProposta(ModalitaInitScarto.MOD, ModalitaInitScarto.VIEW);
+                    getForm().getCreazionePropScartoVers().setStatus(Status.view);
+                    getForm().getPropScartoVersList().setStatus(Status.view);
+                    goBackTo(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
+                    return;
+                } catch (ParerUserError ex) {
+                    log.error(ex.getDescription(), ex);
+                    getMessageBox().addError(ex.getDescription());
+                }
             }
         }
 
@@ -872,148 +872,157 @@ public class ScartoAction extends ScartoAbstractAction {
 
     @Override
     public void salvaRegistraAutorizzazione() throws EMFError {
-        getForm().getRegistraAutPropScartoVers().post(getRequest());
 
-        BigDecimal idPropScartoVers = getForm().getRegistraAutPropScartoVers()
-                .getId_prop_scarto_vers().parse();
+        if (getForm().getRegistraAutPropScartoVers().postAndValidate(getRequest(),
+                getMessageBox())) {
 
-        // --- Registro risposta: combo o esterno ---
-        boolean useRegistroEsternoRisp = "1".equals(getForm().getRegistraAutPropScartoVers()
-                .getFl_registro_esterno_risp_aut().getValue());
-        String cdRegistroRispAut;
-        if (useRegistroEsternoRisp) {
-            cdRegistroRispAut = getForm().getRegistraAutPropScartoVers()
-                    .getCd_registro_risp_aut_esterno().getValue();
-            if (StringUtils.isBlank(cdRegistroRispAut)) {
-                getMessageBox().addError("Il campo 'Registro (esterno) risposta' è obbligatorio.");
+            BigDecimal idPropScartoVers = getForm().getRegistraAutPropScartoVers()
+                    .getId_prop_scarto_vers().parse();
+
+            // --- Registro risposta: combo o esterno ---
+            boolean useRegistroEsternoRisp = "1".equals(getForm().getRegistraAutPropScartoVers()
+                    .getFl_registro_esterno_risp_aut().getValue());
+            String cdRegistroRispAut;
+            if (useRegistroEsternoRisp) {
+                cdRegistroRispAut = getForm().getRegistraAutPropScartoVers()
+                        .getCd_registro_risp_aut_esterno().getValue();
+                if (StringUtils.isBlank(cdRegistroRispAut)) {
+                    getMessageBox()
+                            .addError("Il campo 'Registro (esterno) risposta' è obbligatorio.");
+                }
+            } else {
+                cdRegistroRispAut = getForm().getRegistraAutPropScartoVers()
+                        .getCd_registro_risp_aut()
+                        .getValue();
+                if (StringUtils.isBlank(cdRegistroRispAut)) {
+                    getMessageBox().addError("Il campo 'Registro risposta' è obbligatorio.");
+                }
             }
-        } else {
-            cdRegistroRispAut = getForm().getRegistraAutPropScartoVers().getCd_registro_risp_aut()
+
+            BigDecimal aaRispAut = getForm().getRegistraAutPropScartoVers().getAa_risp_aut()
+                    .parse();
+            String cdRispAut = getForm().getRegistraAutPropScartoVers().getCd_risp_aut().getValue();
+            String tiAutorizzazione = getForm().getRegistraAutPropScartoVers()
+                    .getTi_autorizzazione()
                     .getValue();
-            if (StringUtils.isBlank(cdRegistroRispAut)) {
-                getMessageBox().addError("Il campo 'Registro risposta' è obbligatorio.");
+
+            if (aaRispAut == null) {
+                getMessageBox().addError("Il campo 'Anno risposta' è obbligatorio.");
             }
-        }
-
-        BigDecimal aaRispAut = getForm().getRegistraAutPropScartoVers().getAa_risp_aut().parse();
-        String cdRispAut = getForm().getRegistraAutPropScartoVers().getCd_risp_aut().getValue();
-        String tiAutorizzazione = getForm().getRegistraAutPropScartoVers().getTi_autorizzazione()
-                .getValue();
-
-        if (aaRispAut == null) {
-            getMessageBox().addError("Il campo 'Anno risposta' è obbligatorio.");
-        }
-        if (StringUtils.isBlank(cdRispAut)) {
-            getMessageBox().addError("Il campo 'Numero risposta' è obbligatorio.");
-        }
-        if (StringUtils.isBlank(tiAutorizzazione)) {
-            getMessageBox().addError("Il campo 'Tipo autorizzazione' è obbligatorio.");
-        }
-
-        // --- Registro provvedimento: combo o esterno (obbligatorio) ---
-        boolean useRegistroEsternoProvv = "1".equals(getForm().getRegistraAutPropScartoVers()
-                .getFl_registro_esterno_provv_scarto().getValue());
-        String cdRegistroProvvScarto;
-        if (useRegistroEsternoProvv) {
-            cdRegistroProvvScarto = getForm().getRegistraAutPropScartoVers()
-                    .getCd_registro_provv_scarto_esterno().getValue();
-            if (StringUtils.isBlank(cdRegistroProvvScarto)) {
-                getMessageBox()
-                        .addError("Il campo 'Registro (esterno) provvedimento' è obbligatorio.");
+            if (StringUtils.isBlank(cdRispAut)) {
+                getMessageBox().addError("Il campo 'Numero risposta' è obbligatorio.");
             }
-        } else {
-            cdRegistroProvvScarto = getForm().getRegistraAutPropScartoVers()
-                    .getCd_registro_provv_scarto().getValue();
-            if (StringUtils.isBlank(cdRegistroProvvScarto)) {
-                getMessageBox().addError("Il campo 'Registro provvedimento' è obbligatorio.");
+            if (StringUtils.isBlank(tiAutorizzazione)) {
+                getMessageBox().addError("Il campo 'Tipo autorizzazione' è obbligatorio.");
             }
-        }
-        BigDecimal aaProvvScarto = getForm().getRegistraAutPropScartoVers().getAa_provv_scarto()
-                .parse();
-        String cdProvvScarto = getForm().getRegistraAutPropScartoVers().getCd_provv_scarto()
-                .getValue();
-        String dsFirmatoDa = getForm().getRegistraAutPropScartoVers().getDs_firmato_da().getValue();
 
-        if (aaProvvScarto == null) {
-            getMessageBox().addError("Il campo 'Anno provvedimento' è obbligatorio.");
-        }
-        if (StringUtils.isBlank(cdProvvScarto)) {
-            getMessageBox().addError("Il campo 'Numero provvedimento' è obbligatorio.");
-        }
-        if (StringUtils.isBlank(dsFirmatoDa)) {
-            getMessageBox().addError("Il campo 'Firmato da' è obbligatorio.");
-        }
-
-        if (!getMessageBox().hasError()) {
-            try {
-                Long idRichScartoVers = scartoEjb.registraAutorizzazione(idPropScartoVers,
-                        cdRegistroRispAut, aaRispAut, cdRispAut, tiAutorizzazione,
-                        cdRegistroProvvScarto, aaProvvScarto, cdProvvScarto, dsFirmatoDa,
-                        getUser().getIdUtente());
-
-                boolean isParziale = CostantiDB.TiAutorizzazionePropScartoVers.PARZIALE.name()
-                        .equals(tiAutorizzazione);
-
-                // Se COMPLETA la richiesta di scarto è già stata creata: elaboriamola subito
-                if (idRichScartoVers != null) {
-                    scartoEjb.elaboraRichiestaScarto(idRichScartoVers, getUser().getIdUtente(),
-                            Constants.ANNULLAMENTO_ONLINE);
+            // --- Registro provvedimento: combo o esterno (obbligatorio) ---
+            boolean useRegistroEsternoProvv = "1".equals(getForm().getRegistraAutPropScartoVers()
+                    .getFl_registro_esterno_provv_scarto().getValue());
+            String cdRegistroProvvScarto;
+            if (useRegistroEsternoProvv) {
+                cdRegistroProvvScarto = getForm().getRegistraAutPropScartoVers()
+                        .getCd_registro_provv_scarto_esterno().getValue();
+                if (StringUtils.isBlank(cdRegistroProvvScarto)) {
+                    getMessageBox()
+                            .addError(
+                                    "Il campo 'Registro (esterno) provvedimento' è obbligatorio.");
                 }
-
-                loadDettaglioProposta(idPropScartoVers);
-                initPropScartoVers(ModalitaInitScarto.MOD);
-                // PARZIALE → APERTA_REVISIONE: solo rimozione UD; COMPLETA → AUTORIZZATA, sola
-                // lettura
-                if (isParziale) {
-                    getMessageBox().addInfo(
-                            "Autorizzazione PARZIALE registrata. La proposta è in stato APERTA_REVISIONE: rimuovere le UD non autorizzate e poi cliccare 'Completa revisione'.");
-                    initGestioneItemPropScartoVers(ModalitaInitScarto.REVISIONE);
-                    getForm().getCreazionePropScartoVers().setStatus(Status.update);
-                    getForm().getPropScartoVersList().setStatus(Status.update);
-                } else {
-                    getMessageBox().addInfo(
-                            "Autorizzazione COMPLETA registrata. La proposta è ora AUTORIZZATA.");
-                    initGestioneItemPropScartoVers(ModalitaInitScarto.VIEW);
-                    getForm().getCreazionePropScartoVers().setStatus(Status.view);
-                    getForm().getPropScartoVersList().setStatus(Status.view);
+            } else {
+                cdRegistroProvvScarto = getForm().getRegistraAutPropScartoVers()
+                        .getCd_registro_provv_scarto().getValue();
+                if (StringUtils.isBlank(cdRegistroProvvScarto)) {
+                    getMessageBox().addError("Il campo 'Registro provvedimento' è obbligatorio.");
                 }
-                goBackTo(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
-                return;
-            } catch (ParerUserError ex) {
-                log.error(ex.getDescription(), ex);
-                // Ricarica lo stato reale della proposta dal DB per distinguere due scenari:
-                // A) registraAutorizzazione fallita → proposta ancora in DA_AUTORIZZARE
-                // → rimane sul form di registrazione (comportamento atteso)
-                // B) registraAutorizzazione ok + elaboraRichiestaScarto fallita
-                // → proposta già AUTORIZZATA in DB ma utente è ancora sul form
-                // → riporta l'utente sulla pagina della proposta con warning, il job
-                // rielaborerà automaticamente la richiesta rimasta in stato CHIUSA
+            }
+            BigDecimal aaProvvScarto = getForm().getRegistraAutPropScartoVers().getAa_provv_scarto()
+                    .parse();
+            String cdProvvScarto = getForm().getRegistraAutPropScartoVers().getCd_provv_scarto()
+                    .getValue();
+            String dsFirmatoDa = getForm().getRegistraAutPropScartoVers().getDs_firmato_da()
+                    .getValue();
+
+            if (aaProvvScarto == null) {
+                getMessageBox().addError("Il campo 'Anno provvedimento' è obbligatorio.");
+            }
+            if (StringUtils.isBlank(cdProvvScarto)) {
+                getMessageBox().addError("Il campo 'Numero provvedimento' è obbligatorio.");
+            }
+            if (StringUtils.isBlank(dsFirmatoDa)) {
+                getMessageBox().addError("Il campo 'Firmato da' è obbligatorio.");
+            }
+
+            if (!getMessageBox().hasError()) {
                 try {
-                    loadDettaglioProposta(idPropScartoVers);
-                    if (CostantiDB.TiStatoPropScartoVers.AUTORIZZATA.name()
-                            .equals(getForm().getCreazionePropScartoVers()
-                                    .getTi_stato_prop_scarto_vers_cor().getValue())) {
-                        getMessageBox().addWarning(
-                                "L'autorizzazione \u00e8 stata registrata correttamente. "
-                                        + "Si \u00e8 verificato un errore nell'evasione immediata "
-                                        + "della richiesta di scarto: " + ex.getDescription()
-                                        + ". La richiesta sar\u00e0 elaborata automaticamente dal sistema.");
-                        initPropScartoVers(ModalitaInitScarto.MOD);
-                        initGestioneItemPropScartoVers(ModalitaInitScarto.VIEW);
+                    Long idRichScartoVers = scartoEjb.registraAutorizzazione(idPropScartoVers,
+                            cdRegistroRispAut, aaRispAut, cdRispAut, tiAutorizzazione,
+                            cdRegistroProvvScarto, aaProvvScarto, cdProvvScarto, dsFirmatoDa,
+                            getUser().getIdUtente());
+
+                    boolean isParziale = CostantiDB.TiAutorizzazionePropScartoVers.PARZIALE.name()
+                            .equals(tiAutorizzazione);
+
+                    // Se COMPLETA la richiesta di scarto è già stata creata: elaboriamola subito
+                    if (idRichScartoVers != null) {
+                        scartoEjb.elaboraRichiestaScarto(idRichScartoVers, getUser().getIdUtente(),
+                                Constants.ANNULLAMENTO_ONLINE);
+                    }
+
+                    loadDatiDettaglioProposta(idPropScartoVers);
+                    // PARZIALE → APERTA_REVISIONE: solo rimozione UD; COMPLETA → AUTORIZZATA,
+                    // sola
+                    // lettura
+                    if (isParziale) {
+                        getMessageBox().addInfo(
+                                "Autorizzazione PARZIALE registrata. La proposta è in stato APERTA_REVISIONE: rimuovere le UD non autorizzate e poi cliccare 'Completa revisione'.");
+                        initDettaglioProposta(ModalitaInitScarto.MOD,
+                                ModalitaInitScarto.REVISIONE);
+                        getForm().getCreazionePropScartoVers().setStatus(Status.update);
+                        getForm().getPropScartoVersList().setStatus(Status.update);
+                    } else {
+                        getMessageBox().addInfo(
+                                "Autorizzazione COMPLETA registrata. La proposta è ora AUTORIZZATA.");
+                        initDettaglioProposta(ModalitaInitScarto.MOD, ModalitaInitScarto.VIEW);
                         getForm().getCreazionePropScartoVers().setStatus(Status.view);
                         getForm().getPropScartoVersList().setStatus(Status.view);
-                        goBackTo(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
-                        return;
                     }
-                } catch (Exception reloadEx) {
-                    log.error(
-                            "Errore nel reload della proposta dopo errore di registrazione autorizzazione",
-                            reloadEx);
+                    goBackTo(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
+                    return;
+                } catch (ParerUserError ex) {
+                    log.error(ex.getDescription(), ex);
+                    // Ricarica lo stato reale della proposta dal DB per distinguere due scenari:
+                    // A) registraAutorizzazione fallita → proposta ancora in DA_AUTORIZZARE
+                    // → rimane sul form di registrazione (comportamento atteso)
+                    // B) registraAutorizzazione ok + elaboraRichiestaScarto fallita
+                    // → proposta già AUTORIZZATA in DB ma utente è ancora sul form
+                    // → riporta l'utente sulla pagina della proposta con warning, il job
+                    // rielaborerà automaticamente la richiesta rimasta in stato CHIUSA
+                    try {
+                        loadDatiDettaglioProposta(idPropScartoVers);
+                        if (CostantiDB.TiStatoPropScartoVers.AUTORIZZATA.name()
+                                .equals(getForm().getCreazionePropScartoVers()
+                                        .getTi_stato_prop_scarto_vers_cor().getValue())) {
+                            getMessageBox().addWarning(
+                                    "L'autorizzazione \u00e8 stata registrata correttamente. "
+                                            + "Si \u00e8 verificato un errore nell'evasione immediata "
+                                            + "della richiesta di scarto: " + ex.getDescription()
+                                            + ". La richiesta sar\u00e0 elaborata automaticamente dal sistema.");
+                            initDettaglioProposta(ModalitaInitScarto.MOD,
+                                    ModalitaInitScarto.VIEW);
+                            getForm().getCreazionePropScartoVers().setStatus(Status.view);
+                            getForm().getPropScartoVersList().setStatus(Status.view);
+                            goBackTo(Application.Publisher.CREAZIONE_PROP_SCARTO_VERS);
+                            return;
+                        }
+                    } catch (Exception reloadEx) {
+                        log.error(
+                                "Errore nel reload della proposta dopo errore di registrazione autorizzazione",
+                                reloadEx);
+                    }
+                    getMessageBox().addError(ex.getDescription());
                 }
-                getMessageBox().addError(ex.getDescription());
             }
         }
-
         // Scenario A: errore prima del cambio di stato → rimango sul form di registrazione
         getForm().getRegistraAutPropScartoVers().getCd_registro_risp_aut()
                 .setDecodeMap(getMappaCodiceRegistro());
@@ -1063,9 +1072,8 @@ public class ScartoAction extends ScartoAbstractAction {
             }
             getMessageBox()
                     .addInfo("Revisione completata. La proposta è ora in stato AUTORIZZATA.");
-            loadDettaglioProposta(idPropScartoVers);
-            initPropScartoVers(ModalitaInitScarto.MOD);
-            initGestioneItemPropScartoVers(ModalitaInitScarto.VIEW);
+            loadDatiDettaglioProposta(idPropScartoVers);
+            initDettaglioProposta(ModalitaInitScarto.MOD, ModalitaInitScarto.VIEW);
             getForm().getCreazionePropScartoVers().setStatus(Status.view);
             getForm().getPropScartoVersList().setStatus(Status.view);
         } catch (ParerUserError ex) {
@@ -1075,8 +1083,7 @@ public class ScartoAction extends ScartoAbstractAction {
             // B) completaRevisionePropostaScarto ok + elaboraRichiestaScarto fallita
             // → proposta già AUTORIZZATA, il job rielaborerà la richiesta
             try {
-                loadDettaglioProposta(idPropScartoVers);
-                initPropScartoVers(ModalitaInitScarto.MOD);
+                loadDatiDettaglioProposta(idPropScartoVers);
                 if (CostantiDB.TiStatoPropScartoVers.AUTORIZZATA.name()
                         .equals(getForm().getCreazionePropScartoVers()
                                 .getTi_stato_prop_scarto_vers_cor().getValue())) {
@@ -1085,10 +1092,13 @@ public class ScartoAction extends ScartoAbstractAction {
                                     + "Si \u00e8 verificato un errore nell'evasione immediata "
                                     + "della richiesta di scarto: " + ex.getDescription()
                                     + ". La richiesta sar\u00e0 elaborata automaticamente dal sistema.");
-                    initGestioneItemPropScartoVers(ModalitaInitScarto.VIEW);
+                    initDettaglioProposta(ModalitaInitScarto.MOD,
+                            ModalitaInitScarto.VIEW);
                     getForm().getCreazionePropScartoVers().setStatus(Status.view);
                     getForm().getPropScartoVersList().setStatus(Status.view);
                 } else {
+                    initDettaglioProposta(ModalitaInitScarto.MOD,
+                            ModalitaInitScarto.REVISIONE);
                     getMessageBox().addError(ex.getDescription());
                 }
             } catch (Exception reloadEx) {
@@ -1218,7 +1228,8 @@ public class ScartoAction extends ScartoAbstractAction {
                     BaseTable dettaglioTbRaw = scartoEjb.estraiListaUdPerScarto(filtri,
                             tipologiaCliccata, colonnaEnum, idPropostaCorrente);
 
-                    // 2. Recupero gli ID delle UD già presenti nella lista "Selezionate" (Carrello)
+                    // 2. Recupero gli ID delle UD già presenti nella lista "Selezionate"
+                    // (Carrello)
                     Set<Long> idInPropostaCorrente = new HashSet<>();
                     BaseTable tableSelezionate = (BaseTable) getForm()
                             .getUdSelezionatePropScartoList().getTable();
@@ -1584,7 +1595,8 @@ public class ScartoAction extends ScartoAbstractAction {
                 BaseRow row = (BaseRow) tableDaSel.getRow(i);
                 Long currentId = row.getBigDecimal("id_unita_doc").longValue();
 
-                // Se l'ID della riga è tra quelli appena aggiunti in proposta, la tolgo dalla vista
+                // Se l'ID della riga è tra quelli appena aggiunti in proposta, la tolgo dalla
+                // vista
                 if (idUds.contains(currentId)) {
                     tableDaSel.remove(i);
                 }
@@ -2475,7 +2487,7 @@ public class ScartoAction extends ScartoAbstractAction {
                     .getDs_rich_scarto_vers().parse();
             final String ntRichScartoVers = getForm().getCreazioneRichScartoVers()
                     .getNt_rich_scarto_vers().parse();
-            final String tiRichScartoVers = "UNITA_DOC";
+            final String tiRichScartoVers = CostantiDB.TiRichScartoVers.UNITA_DOC.name();
             final String blFile = getForm().getCreazioneRichScartoVers().getBl_file().parse();
 
             if (!getMessageBox().hasError() && blFile != null) {

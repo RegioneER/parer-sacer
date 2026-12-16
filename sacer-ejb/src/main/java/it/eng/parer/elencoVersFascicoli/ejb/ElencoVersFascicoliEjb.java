@@ -203,7 +203,8 @@ public class ElencoVersFascicoliEjb {
                 /* Creazione elenco per criterio */
                 elenco = createElencoByCriterio(criterio, aaFascicolo, struttura); // questo volume
                 // è managed
-                // Aggiugo fascicolo ad elenco solo dopo aver controllato se ci sta. Se non ci sta è
+                // Aggiugo fascicolo ad elenco solo dopo aver controllato se ci sta. Se non ci sta
+                // è
                 // un problema di
                 // configurazione del criterio
                 boolean secondCheckFascOk = elencoHelper.checkFreeSpaceElenco(elenco);

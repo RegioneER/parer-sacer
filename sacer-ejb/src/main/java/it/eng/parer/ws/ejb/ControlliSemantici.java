@@ -343,7 +343,8 @@ public class ControlliSemantici {
                         && tguda == TipiGestioneUDAnnullate.CONSIDERA_ASSENTE) {
                     // commuto l'errore in UD annullata e rendo true come risposta: in pratica come
                     // se non
-                    // avesse trovato l'UD ma con un errore diverso: è lo stesso comportamento della
+                    // avesse trovato l'UD ma con un errore diverso: è lo stesso comportamento
+                    // della
                     // vecchia versione
                     // del metodo
                     rispostaControlli.setCodErr(MessaggiWSBundle.UD_012_002);
@@ -503,7 +504,8 @@ public class ControlliSemantici {
             query.setParameter("aaFascicoloIn", BigDecimal.valueOf(anno));
             ffS = query.getResultList();
 
-            // chiave fasc già presente (uno o più righe trovate, mi interessa solo l'ultima - più
+            // chiave fasc già presente (uno o più righe trovate, mi interessa solo l'ultima -
+            // più
             // recente)
             if (!ffS.isEmpty()) {
                 TiStatoConservazione scff = ffS.get(0).getTiStatoConservazione();

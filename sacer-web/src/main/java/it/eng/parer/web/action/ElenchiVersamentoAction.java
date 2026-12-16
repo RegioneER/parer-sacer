@@ -1520,7 +1520,8 @@ public class ElenchiVersamentoAction extends ElenchiVersamentoAbstractAction {
                 getForm().getAggiornamentiList().getTable().setPageSize(10);
                 // Workaround in modo che la lista punti al primo record, non all'ultimo
                 getForm().getAggiornamentiList().getTable().first();
-                // Imposto la sezione del filtro chiave unità documentaria aperto dopo la ricerca se
+                // Imposto la sezione del filtro chiave unità documentaria aperto dopo la ricerca
+                // se
                 // ho inserito un
                 // valore nel campo registro
                 if (!getForm().getComponentiFiltri().getCd_registro_key_unita_doc().getValue()
@@ -1798,7 +1799,9 @@ public class ElenchiVersamentoAction extends ElenchiVersamentoAbstractAction {
                 getRequest().setAttribute("elenco",
                         getForm().getElenchiVersamentoDetail().getNm_elenco().parse());
 
-                /* Apre la pagina con la lista delle unità documentarie per la conferma rimozione */
+                /*
+                 * Apre la pagina con la lista delle unità documentarie per la conferma rimozione
+                 */
                 getForm().getListaDocDaRimuovereButtonList().setEditMode();
                 forwardToPublisher(Application.Publisher.ELENCHI_VERSAMENTO_DOC_DA_RIMUOVERE_LIST);
             }
@@ -1870,7 +1873,9 @@ public class ElenchiVersamentoAction extends ElenchiVersamentoAbstractAction {
                 getRequest().setAttribute("elenco",
                         getForm().getElenchiVersamentoDetail().getNm_elenco().parse());
 
-                /* Apre la pagina con la lista delle unità documentarie per la conferma rimozione */
+                /*
+                 * Apre la pagina con la lista delle unità documentarie per la conferma rimozione
+                 */
                 getForm().getListaUpdDaRimuovereButtonList().setEditMode();
                 forwardToPublisher(Application.Publisher.ELENCHI_VERSAMENTO_UPD_DA_RIMUOVERE_LIST);
             }
@@ -3222,7 +3227,8 @@ public class ElenchiVersamentoAction extends ElenchiVersamentoAbstractAction {
                     getForm().getFiltriElenchiIndiciAipDaFirmare().getUser().setViewMode();
                 } else {
                     getMessageBox()
-                            .addError("Utente non rientra tra i firmatari definiti sull’ambiente");
+                            .addError(
+                                    "Utente non rientra tra i firmatari definiti sull’ambiente");
                 }
             }
         }

@@ -326,7 +326,8 @@ public class CriteriRaggruppamentoAction extends CriteriRaggruppamentoAbstractAc
         getForm().getFiltriCriteriRaggr().getId_strut().setDecodeMap(mappaStrut);
         getForm().getFiltriCriteriRaggr().getId_strut().setValue(idStruttura.toString());
 
-        // Imposto le combo "Standard", "Attivo", "Tipo validazione", "Modalità validazione" e "Tipo
+        // Imposto le combo "Standard", "Attivo", "Tipo validazione", "Modalità validazione" e
+        // "Tipo
         // gestione elenchi
         // indici AIP"
         getForm().getFiltriCriteriRaggr().getFl_criterio_raggr_standard()

@@ -234,7 +234,8 @@ public class VolumiAction extends VolumiAbstractAction {
                 getForm().getVolumiList().setUserOperations(true, false, false, false);
                 // Workaround in modo che la lista punti al primo record, non all'ultimo
                 getForm().getVolumiList().getTable().first();
-                // Imposto la sezione del filtro chiave unità documentaria aperto dopo la ricerca se
+                // Imposto la sezione del filtro chiave unità documentaria aperto dopo la ricerca
+                // se
                 // ho inserito un
                 // valore nel campo registro
                 if (!getForm().getFiltri().getCd_registro_key_unita_doc().getValue().equals("")) {
@@ -550,7 +551,8 @@ public class VolumiAction extends VolumiAbstractAction {
         getForm().getUnitaDocumentarieList().setTable(new AroVRicUnitaDocTableBean());
         getForm().getDocumentoList().setTable(new AroVVisDocIamTableBean());
 
-        // Dato che il dettaglio è in view mode, devo impostare i bottoni in edit mode singolarmente
+        // Dato che il dettaglio è in view mode, devo impostare i bottoni in edit mode
+        // singolarmente
         getForm().getVolumiDetail().getRicercaUdSemplice().setEditMode();
         getForm().getVolumiDetail().getRicercaUdAvanzata().setEditMode();
         getForm().getVolumiDetail().getListaOperazioniVolume().setEditMode();
@@ -779,7 +781,8 @@ public class VolumiAction extends VolumiAbstractAction {
                 getForm().getComponentiList().setUserOperations(true, false, false, false);
                 // Workaround in modo che la lista punti al primo record, non all'ultimo
                 getForm().getComponentiList().getTable().first();
-                // Imposto la sezione del filtro chiave unità documentaria aperto dopo la ricerca se
+                // Imposto la sezione del filtro chiave unità documentaria aperto dopo la ricerca
+                // se
                 // ho inserito un
                 // valore nel campo registro
                 if (!getForm().getComponentiFiltri().getCd_registro_key_unita_doc().getValue()
@@ -788,7 +791,8 @@ public class VolumiAction extends VolumiAbstractAction {
                 }
             }
         }
-        // Workaround per evitare che il trigger scarichi la pagina HTML anzichÃ© visualizzarla sul
+        // Workaround per evitare che il trigger scarichi la pagina HTML anzichÃ© visualizzarla
+        // sul
         // browser
         forwardToPublisher(Application.Publisher.VOLUMI_DETAIL);
     }

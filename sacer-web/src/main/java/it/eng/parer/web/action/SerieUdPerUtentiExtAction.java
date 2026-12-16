@@ -388,7 +388,7 @@ public class SerieUdPerUtentiExtAction extends SerieUdPerUtentiExtAbstractAction
 
             try {
                 // Nome del file IndiceAIPSerieUD-<versione
-                // serie>_<ambiente>_<ente>_<struttura>_<codice serie>”
+                // serie>_<ambiente>_<ente>_<struttura>_<codice serie>�?
                 String cdVersioneSerie = getForm().getSerieDetail().getCd_ver_serie().parse();
                 String[] ambEnteStrutSerie = serieEjb.ambienteEnteStrutturaSerie(idSerie);
                 String cdSerie = getForm().getSerieDetail().getCd_composito_serie().parse();
@@ -870,7 +870,7 @@ public class SerieUdPerUtentiExtAction extends SerieUdPerUtentiExtAbstractAction
             String fileVolume = nameAndFileVolume[1];
 
             // Nome del file IndiceAIPSerieUD-<versione serie>_<ambiente>_<ente>_<struttura>_<codice
-            // serie>”
+            // serie>�?
             getResponse().setContentType("application/xml");
             getResponse().setHeader("Content-Disposition",
                     "attachment; filename=\"" + nomeFileVolume + ".xml\"");

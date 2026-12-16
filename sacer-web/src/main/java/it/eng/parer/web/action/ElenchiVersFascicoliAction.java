@@ -2520,13 +2520,15 @@ public class ElenchiVersFascicoliAction extends ElenchiVersFascicoliAbstractActi
                     }
                 } else {
                     getMessageBox()
-                            .addError("Utente non rientra tra i firmatari definiti sull’ambiente");
+                            .addError(
+                                    "Utente non rientra tra i firmatari definiti sull’ambiente");
                 }
             }
         }
         forwardToPublisher(Application.Publisher.LISTA_ELENCHI_INDICI_AIP_FASC_SELECT);
     }
-    // TODO: Questo metodo può essere unificato a initFiltriElenchiDaFirmare, bisogna aspettare però
+    // TODO: Questo metodo può essere unificato a initFiltriElenchiDaFirmare, bisogna aspettare
+    // però
     // il rilascio del
     // branch hsm per non fare caos
 

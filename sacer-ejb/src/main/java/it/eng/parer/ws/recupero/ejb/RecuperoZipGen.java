@@ -2187,7 +2187,8 @@ public class RecuperoZipGen {
                             zipOutputStream.closeEntry();
                         }
 
-                        // Controllo se il fascicolo è inserito in un elenco di versamento fascicoli
+                        // Controllo se il fascicolo è inserito in un elenco di versamento
+                        // fascicoli
                         if (unitaDocFascicolo.getFasFascicolo().getElvElencoVersFasc() != null) {
                             List<ElvFileElencoVersFasc> fileFirma = elencoVersFascHelper
                                     .retrieveFileIndiceElenco(

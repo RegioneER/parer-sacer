@@ -188,7 +188,8 @@ public class IndiceElencoVersFascXsdEjb {
     private FascicoloType buildFascicoloVersato(FasFascicolo ff)
             throws DatatypeConfigurationException {
         // Accedo al contenuto dell’elenco mediante la vista ELV_CREA_LIS_FASC_ELENCO
-        // che fornisce l’insieme dei fascicoli contenuti nell’elenco (da ordinare per timestamp di
+        // che fornisce l’insieme dei fascicoli contenuti nell’elenco (da ordinare per timestamp
+        // di
         // versamento)
         // e per ogni fascicolo fornisce le informazioni con cui valorizzare il tag FascicoloVersato
         ElvVCreaLisFascElenco fascElenco = indiceHelper.retrieveElvVCreaLisFascElenco(ff);
