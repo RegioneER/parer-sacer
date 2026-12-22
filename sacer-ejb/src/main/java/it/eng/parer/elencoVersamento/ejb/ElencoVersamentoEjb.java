@@ -737,11 +737,17 @@ public class ElencoVersamentoEjb {
 
     // MEV#27169
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-    public void manageUdJms(BigDecimal udId, BigDecimal aaKeyUnitaDoc, long idCriterio,
-            long idStruttura, Long idLogJob, boolean isTheLast, boolean isTheFirst, Long numElenchi)
-            throws Exception {
-        this.manageUd(udId, aaKeyUnitaDoc, idCriterio, idStruttura, idLogJob, isTheLast, isTheFirst,
-                numElenchi);
+    public void manageUdConsumer(BigDecimal udId, BigDecimal aaKeyUnitaDoc, long idCriterio,
+            long idStruttura, Long idLogJob, boolean isTheLast, boolean isTheFirst, Long numElenchi,
+            String statoDaElab) throws Exception {
+        // guardia di idempotenza: lock + controllo stato nella stessa transazione delle scritture
+        // (il lock successivo in manageUd non esegue ulteriori SELECT FOR UPDATE)
+        if (elencoHelper.lockAndCheckStatoUnitaDoc(udId.longValue(), statoDaElab)) {
+            this.manageUd(udId, aaKeyUnitaDoc, idCriterio, idStruttura, idLogJob, isTheLast,
+                    isTheFirst, numElenchi);
+        } else {
+            log.warn("ud {} non più in stato {} dopo il lock: skip", udId, statoDaElab);
+        }
     }
     // end MEV#27169
 
@@ -880,11 +886,17 @@ public class ElencoVersamentoEjb {
 
     // MEV#27169
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-    public void manageDocJms(BigDecimal udId, BigDecimal aaKeyUnitaDoc, long idCriterio,
-            long idStruttura, Long idLogJob, boolean isTheLast, boolean isTheFirst, Long numElenchi)
-            throws Exception {
-        this.manageDoc(udId, aaKeyUnitaDoc, idCriterio, idStruttura, idLogJob, isTheLast,
-                isTheFirst, numElenchi);
+    public void manageDocConsumer(BigDecimal udId, BigDecimal aaKeyUnitaDoc, long idCriterio,
+            long idStruttura, Long idLogJob, boolean isTheLast, boolean isTheFirst, Long numElenchi,
+            String statoDaElab) throws Exception {
+        // guardia di idempotenza: lock + controllo stato nella stessa transazione delle scritture
+        // (il lock successivo in manageDoc non esegue ulteriori SELECT FOR UPDATE)
+        if (elencoHelper.lockAndCheckStatoDoc(udId.longValue(), statoDaElab)) {
+            this.manageDoc(udId, aaKeyUnitaDoc, idCriterio, idStruttura, idLogJob, isTheLast,
+                    isTheFirst, numElenchi);
+        } else {
+            log.warn("doc {} non più in stato {} dopo il lock: skip", udId, statoDaElab);
+        }
     }
     // end MEV#27169
 
@@ -1020,11 +1032,17 @@ public class ElencoVersamentoEjb {
 
     // MEV#27169
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-    public void manageUpdJms(BigDecimal udId, BigDecimal aaKeyUnitaDoc, long idCriterio,
-            long idStruttura, Long idLogJob, boolean isTheLast, boolean isTheFirst, Long numElenchi)
-            throws Exception {
-        this.manageUpd(udId, aaKeyUnitaDoc, idCriterio, idStruttura, idLogJob, isTheLast,
-                isTheFirst, numElenchi);
+    public void manageUpdConsumer(BigDecimal udId, BigDecimal aaKeyUnitaDoc, long idCriterio,
+            long idStruttura, Long idLogJob, boolean isTheLast, boolean isTheFirst, Long numElenchi,
+            String statoDaElab) throws Exception {
+        // guardia di idempotenza: lock + controllo stato nella stessa transazione delle scritture
+        // (il lock successivo in manageUpd non esegue ulteriori SELECT FOR UPDATE)
+        if (elencoHelper.lockAndCheckStatoUpd(udId.longValue(), statoDaElab)) {
+            this.manageUpd(udId, aaKeyUnitaDoc, idCriterio, idStruttura, idLogJob, isTheLast,
+                    isTheFirst, numElenchi);
+        } else {
+            log.warn("upd {} non più in stato {} dopo il lock: skip", udId, statoDaElab);
+        }
     }
     // end MEV#27169
 

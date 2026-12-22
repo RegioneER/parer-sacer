@@ -48,6 +48,7 @@ import it.eng.parer.job.utils.JobConstants;
 import it.eng.parer.viewEntity.ElvVChkIxAipUdGen;
 import it.eng.parer.web.ejb.ElenchiVersamentoEjb;
 import it.eng.parer.web.helper.ConfigurationHelper;
+import it.eng.parer.ws.utils.CostantiDB;
 
 /**
  *
@@ -87,9 +88,14 @@ public class CreazioneIndiceAipEjb {
         log.debug("Creazione Indice AIP - Recupero gli AroIndiceAipUdDaElab ");
         List<Long> udDaElabList = ciaHelper.getIndexAplIndiceAipUdDaElab();
         log.info("Creazione Indice AIP - Ottenuti {} indici AIP da elaborare", udDaElabList.size());
+        // Broker: JMS (embedded JBoss) oppure KAFKA (outbox → JDBC Source Connector)
+        final boolean useKafka = CostantiDB.BrokerType
+                .isKafka(configurationHelper.getValoreParamApplicByApplicIfPresent(
+                        CostantiDB.ParametroAppl.PRODUCER_BROKER_TYPE_INDICI_AIP));
+        log.info("Creazione Indice AIP - broker selezionato: {}", useKafka ? "KAFKA" : "JMS");
         /* Per ogni unità documentaria presente nella coda */
         for (Long udDaElab : udDaElabList) {
-            elaborazione.gestisciIndiceAipDaElaborareNelJob(udDaElab);
+            elaborazione.gestisciIndiceAipDaElaborareNelJob(udDaElab, useKafka);
         }
         /* Scrivo nel LogJob la fine corretta dell'esecuzione del job di creazione indice AIP */
         jobHelper.writeAtomicLogJob(JobConstants.JobEnum.CREAZIONE_INDICE_AIP.name(),

@@ -203,6 +203,12 @@ public class CostantiDB {
         //
         public static final String NUM_MAX_UD_IN_CODA_GENERA_AIP = "NUM_MAX_UD_IN_CODA_GENERA_AIP";
         //
+        /**
+         * Broker usato dai producer delle code Indice AIP e Indici AIP UD da elaborare. Valori
+         * ammessi: {@link BrokerType}. Se assente vale {@link BrokerType#JMS}.
+         */
+        public static final String PRODUCER_BROKER_TYPE_INDICI_AIP = "PRODUCER_BROKER_TYPE_INDICI_AIP";
+        //
         public static final String CREATING_APPLICATION_PRODUCER = "CREATING_APPLICATION_PRODUCER";
         //
         public static final String TI_GEST_ELENCO_NOSTD = "TI_GEST_ELENCO_NOSTD";
@@ -1278,6 +1284,23 @@ public class CostantiDB {
 
     public enum TiGestElencoCriterio {
         FIRMA, NO_FIRMA, MARCA_FIRMA, SIGILLO, MARCA_SIGILLO
+    }
+
+    /**
+     * Broker usato dai producer: {@code JMS} (broker embedded JBoss EAP) oppure {@code KAFKA}
+     * (Outbox Pattern pubblicato su Kafka tramite JDBC Source Connector).
+     */
+    public enum BrokerType {
+        JMS, KAFKA;
+
+        /**
+         * @param value valore del parametro applicativo (può essere {@code null})
+         *
+         * @return {@code true} solo se il valore corrisponde a {@link #KAFKA}
+         */
+        public static boolean isKafka(String value) {
+            return KAFKA.name().equalsIgnoreCase(value == null ? null : value.trim());
+        }
     }
 
     // vista da cui recuperare i valori

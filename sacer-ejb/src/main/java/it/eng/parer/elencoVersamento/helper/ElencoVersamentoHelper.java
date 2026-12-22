@@ -1955,6 +1955,50 @@ public class ElencoVersamentoHelper extends GenericHelper {
         return em.find(AroUnitaDoc.class, idUnitaDoc, LockModeType.PESSIMISTIC_WRITE);
     }
 
+    /**
+     * Acquisisce il lock esclusivo sull'unità documentaria (SELECT ... FOR UPDATE, lettura dello
+     * stato aggiornato) e verifica che abbia lo stato relativo all'elenco atteso.
+     *
+     * @param idUnitaDoc  id unità documentaria
+     * @param statoAtteso stato relativo all'elenco atteso
+     *
+     * @return true se l'ud esiste e ha lo stato atteso
+     */
+    public boolean lockAndCheckStatoUnitaDoc(long idUnitaDoc, String statoAtteso) {
+        AroUnitaDoc ud = retrieveAndLockUnitaDocById(idUnitaDoc);
+        return ud != null && statoAtteso.equals(ud.getTiStatoUdElencoVers());
+    }
+
+    /**
+     * Acquisisce il lock esclusivo sul documento (SELECT ... FOR UPDATE, lettura dello stato
+     * aggiornato) e verifica che abbia lo stato relativo all'elenco atteso.
+     *
+     * @param idDoc       id documento
+     * @param statoAtteso stato relativo all'elenco atteso
+     *
+     * @return true se il documento esiste e ha lo stato atteso
+     */
+    public boolean lockAndCheckStatoDoc(long idDoc, String statoAtteso) {
+        AroDoc doc = em.find(AroDoc.class, idDoc, LockModeType.PESSIMISTIC_WRITE);
+        return doc != null && statoAtteso.equals(doc.getTiStatoDocElencoVers());
+    }
+
+    /**
+     * Acquisisce il lock esclusivo sull'aggiornamento metadati (SELECT ... FOR UPDATE, lettura
+     * dello stato aggiornato) e verifica che abbia lo stato relativo all'elenco atteso.
+     *
+     * @param idUpdUnitaDoc id aggiornamento metadati
+     * @param statoAtteso   stato relativo all'elenco atteso
+     *
+     * @return true se l'aggiornamento esiste e ha lo stato atteso
+     */
+    public boolean lockAndCheckStatoUpd(long idUpdUnitaDoc, String statoAtteso) {
+        AroUpdUnitaDoc upd = em.find(AroUpdUnitaDoc.class, idUpdUnitaDoc,
+                LockModeType.PESSIMISTIC_WRITE);
+        return upd != null && upd.getTiStatoUpdElencoVers() != null
+                && statoAtteso.equals(upd.getTiStatoUpdElencoVers().name());
+    }
+
     public void lockElenco(ElvElencoVer elenco) {
         em.lock(elenco, LockModeType.PESSIMISTIC_WRITE);
     }
@@ -2387,17 +2431,15 @@ public class ElencoVersamentoHelper extends GenericHelper {
     }
 
     public boolean checkStatoElencoUdPerLeFasi(long idUd, long idElenco, String statoElencoUd) {
-        boolean statiOk = false;
         Query q = em.createQuery("select e " + "from ElvVLisUdByStato e "
                 + "where e.idElencoVers = :idElenco " + "and e.idUnitaDoc = :idUd");
         q.setParameter("idElenco", bigDecimalFromLong(idElenco));
         q.setParameter("idUd", bigDecimalFromLong(idUd));
-        ElvVLisUdByStato udInElenco = (ElvVLisUdByStato) q.getSingleResult();
-        if (statoElencoUd.equals(udInElenco.getTiStatoElencoVers())
-                && statoElencoUd.equals(udInElenco.getTiStatoUd())) {
-            statiOk = true;
-        }
-        return statiOk;
+        // ud non più presente nell'elenco (es. annullata): stato non coerente, nessuna eccezione
+        List<ElvVLisUdByStato> udInElenco = q.getResultList();
+        return !udInElenco.isEmpty()
+                && statoElencoUd.equals(udInElenco.get(0).getTiStatoElencoVers())
+                && statoElencoUd.equals(udInElenco.get(0).getTiStatoUd());
     }
 
     public boolean checkStatoAllUdInElencoPerLeFasi(long idElenco, String... stato) {

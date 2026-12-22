@@ -51,12 +51,16 @@ import javax.jms.Queue;
 import javax.jms.Session;
 import javax.jms.TextMessage;
 import javax.naming.NamingException;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 import javax.xml.bind.JAXBElement;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
 
 import it.eng.parer.entity.*;
 import org.apache.commons.lang3.StringUtils;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,6 +72,8 @@ import it.eng.parer.grantedEntity.SIOrgEnteSiam;
 import it.eng.parer.job.indiceAip.helper.CreazioneIndiceAipHelper;
 import it.eng.parer.job.indiceAip.utils.CreazioneIndiceAipUtil;
 import it.eng.parer.job.indiceAip.utils.CreazioneIndiceAipUtilV2;
+import it.eng.parer.job.outbox.OutboxConstants;
+import it.eng.parer.job.outbox.dto.PayloadCodaIndiceAipUd;
 import it.eng.parer.objectstorage.dto.BackendStorage;
 import it.eng.parer.objectstorage.dto.ObjectStorageResource;
 import it.eng.parer.objectstorage.ejb.ObjectStorageService;
@@ -131,6 +137,11 @@ public class ElaborazioneRigaIndiceAipDaElab {
     @Resource(mappedName = "jms/queue/IndiceAipUnitaDocQueue")
     private Queue queue;
 
+    @PersistenceContext(unitName = "ParerJPA")
+    private EntityManager entityManager;
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     /* Ricavo i valori degli Agent dalla tabella APL_PARAM_APPLIC */
     private static final List<String> agentParam = Arrays.asList(AGENT_PRESERVER_FORMALNAME,
             AGENT_PRESERVER_TAXCODE, AGENT_PRESERVATION_MNGR_TAXCODE,
@@ -150,7 +161,7 @@ public class ElaborazioneRigaIndiceAipDaElab {
     // end MAC#40183
 
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-    public void gestisciIndiceAipDaElaborareNelJob(long idUdDaElab)
+    public void gestisciIndiceAipDaElaborareNelJob(long idUdDaElab, boolean useKafka)
             throws ParerInternalError, ParseException {
         AroIndiceAipUdDaElab entity = ciaHelper.findByIdWithLock(AroIndiceAipUdDaElab.class,
                 idUdDaElab);
@@ -167,7 +178,7 @@ public class ElaborazioneRigaIndiceAipDaElab {
                     // MEV#17709
                     ciaHelper.riparaCollegamentiUdNonRisolti(ud);
                     // end MEV#17709
-                    inviaMessaggio(entity);
+                    accodaIndiceAip(entity, useKafka);
                 } // Altrimenti non fa nulla...
             } else {
                 // EVO#16486
@@ -176,8 +187,43 @@ public class ElaborazioneRigaIndiceAipDaElab {
                 // MEV#17709
                 ciaHelper.riparaCollegamentiUdNonRisolti(ud);
                 // end MEV#17709
-                inviaMessaggio(entity);
+                accodaIndiceAip(entity, useKafka);
             }
+        }
+    }
+
+    private void accodaIndiceAip(AroIndiceAipUdDaElab entity, boolean useKafka) {
+        if (useKafka) {
+            inviaMessaggioOutboxPattern(entity);
+        } else {
+            inviaMessaggio(entity);
+        }
+    }
+
+    /**
+     * Outbox Pattern: l'evento viene registrato su ARO_OUTBOX_EVENT nella stessa transazione che
+     * aggiorna lo stato della coda; la pubblicazione sul topic Kafka è demandata al JDBC Source
+     * Connector.
+     */
+    private void inviaMessaggioOutboxPattern(AroIndiceAipUdDaElab entity) throws EJBException {
+        entity.setFlInCoda("1");
+        entity.setTsInCoda(new Date());
+        long idIndiceAipDaElab = entity.getIdIndiceAipDaElab();
+        try {
+            AroOutboxEvent outboxEvent = new AroOutboxEvent();
+            outboxEvent.setAggregateType(OutboxConstants.AGGREGATE_TYPE_INDICE_AIP_UD);
+            outboxEvent.setAggregateId(
+                    String.valueOf(entity.getAroUnitaDoc().getIdUnitaDoc()));
+            outboxEvent.setType(OutboxConstants.TYPE_CODA_INDICE_AIP_UNITA_DOC);
+            outboxEvent.setPayload(OBJECT_MAPPER
+                    .writeValueAsString(new PayloadCodaIndiceAipUd(idIndiceAipDaElab)));
+            entityManager.persist(outboxEvent);
+            log.debug("Evento outbox registrato per l'indiceAIP da elaborare {}",
+                    idIndiceAipDaElab);
+        } catch (JsonProcessingException ex) {
+            throw new EJBException(String.format(
+                    "ERRORE nella registrazione dell'evento outbox per l'indiceAIP da elaborare %s",
+                    idIndiceAipDaElab), ex);
         }
     }
 

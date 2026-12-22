@@ -32,17 +32,25 @@ import javax.jms.MessageProducer;
 import javax.jms.Queue;
 import javax.jms.Session;
 import javax.jms.TextMessage;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import it.eng.parer.elencoVersamento.helper.ElencoVersamentoHelper;
 import it.eng.parer.elencoVersamento.utils.ElencoEnums;
 import it.eng.parer.elencoVersamento.utils.ElencoEnums.OpTypeEnum;
+import it.eng.parer.entity.AroOutboxEvent;
 import it.eng.parer.entity.ElvElencoVersDaElab;
 import it.eng.parer.entity.constraint.ElvStatoElencoVer;
 import it.eng.parer.helper.GenericHelper;
 import it.eng.parer.job.helper.JobHelper;
+import it.eng.parer.job.outbox.OutboxConstants;
+import it.eng.parer.job.outbox.dto.PayloadCodaIndiciAipUdDaElab;
 import it.eng.parer.viewEntity.OrgVLisStrutPerEle;
 import it.eng.parer.web.ejb.ElenchiVersamentoEjb;
 import it.eng.parer.web.helper.ConfigurationHelper;
@@ -56,6 +64,7 @@ public class CodaIndiciAipUdDaElabEjb {
 
     private static final Logger LOG = LoggerFactory.getLogger(CodaIndiciAipUdDaElabEjb.class);
     private static final String JOB_NAME = "PRODUCER_CODA_INDICI_AIP_DA_ELAB";
+    private static final String LOG_UD_PROCESSATE = "{} - struttura id {}: processate {} unità documentarie dei {} elenchi trovati da processare con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB";
 
     @EJB
     private ElencoVersamentoHelper evHelper;
@@ -75,9 +84,14 @@ public class CodaIndiciAipUdDaElabEjb {
     @Resource(mappedName = "jms/queue/IndiciAIPUDDaElabQueue")
     private Queue queue;
 
+    @PersistenceContext(unitName = "ParerJPA")
+    private EntityManager entityManager;
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public void codaIndiciAipUdDaElab() throws Exception {
-        LOG.info(JOB_NAME + " - Coda indici aip unità documentarie da elaborare...");
+        LOG.info("{} - Coda indici aip unità documentarie da elaborare...", JOB_NAME);
 
         int numMaxUdInCodaFase2 = Integer.parseInt(configurationHelper.getValoreParamApplicByApplic(
                 CostantiDB.ParametroAppl.NUM_MAX_UD_IN_CODA_GENERA_AIP));
@@ -87,17 +101,24 @@ public class CodaIndiciAipUdDaElabEjb {
                 .parseInt(configurationHelper.getValoreParamApplicByApplic(
                         CostantiDB.ParametroAppl.NUM_GG_RESET_STATO_IN_ELENCO));
 
+        // Broker: JMS (embedded JBoss) oppure KAFKA (outbox → JDBC Source Connector)
+        final boolean useKafka = CostantiDB.BrokerType
+                .isKafka(configurationHelper.getValoreParamApplicByApplicIfPresent(
+                        CostantiDB.ParametroAppl.PRODUCER_BROKER_TYPE_INDICI_AIP));
+        LOG.info("{} - broker selezionato: {}", JOB_NAME, useKafka ? "KAFKA" : "JMS");
+
         List<OrgVLisStrutPerEle> strutture = evHelper.retrieveStrutturePerEle();
         for (OrgVLisStrutPerEle struttura : strutture) {
 
             if (totMessiInCodaFase2 < numMaxUdInCodaFase2) {
                 // Fase 2 elenchi in stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB
                 totMessiInCodaFase2 = elaboraStrutturaFase2(struttura.getIdStrut().longValue(),
-                        totMessiInCodaFase2, numMaxUdInCodaFase2, numGgResetStatoInElenco);
+                        totMessiInCodaFase2, numMaxUdInCodaFase2, numGgResetStatoInElenco,
+                        useKafka);
             } else {
-                LOG.info(JOB_NAME + " - processate " + totMessiInCodaFase2
-                        + " unità documentarie su " + numMaxUdInCodaFase2
-                        + ", salta messa in coda per produzione indici aip ed esce");
+                LOG.info(
+                        "{} - processate {} unità documentarie su {}, salta messa in coda per produzione indici aip ed esce",
+                        JOB_NAME, totMessiInCodaFase2, numMaxUdInCodaFase2);
             }
 
         }
@@ -108,7 +129,7 @@ public class CodaIndiciAipUdDaElabEjb {
     }
 
     private Integer elaboraStrutturaFase2(long idStruttura, Integer totMessiInCoda, int numMax,
-            int numGgResetStatoInElenco) {
+            int numGgResetStatoInElenco, boolean useKafka) {
         // determino gli elenchi appartenenti alla struttura corrente, con stato VALIDATO o
         // IN_CODA_JMS_INDICE_AIP_DA_ELAB in modo che si elaborano prima i fiscali, per anno del
         // contenuto descending e
@@ -116,8 +137,9 @@ public class CodaIndiciAipUdDaElabEjb {
         List<ElvElencoVersDaElab> elenchiPerAip = evHelper.retrieveElenchi(idStruttura,
                 ElencoEnums.ElencoStatusEnum.VALIDATO,
                 ElencoEnums.ElencoStatusEnum.IN_CODA_JMS_INDICE_AIP_DA_ELAB);
-        LOG.info(JOB_NAME + " - struttura id " + idStruttura + ": trovati " + elenchiPerAip.size()
-                + " elenchi da processare con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB");
+        LOG.info(
+                "{} - struttura id {}: trovati {} elenchi da processare con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB",
+                JOB_NAME, idStruttura, elenchiPerAip.size());
 
         // elaboro gli elenchi
         for (ElvElencoVersDaElab elencoDaElab : elenchiPerAip) {
@@ -147,16 +169,15 @@ public class CodaIndiciAipUdDaElabEjb {
                         numGgResetStatoInElenco)) {
                     if (totMessiInCoda < numMax) {
                         me.elaboraUdPerLeFasi(idUd.longValue(), elencoDaElab,
-                                ElencoEnums.ElencoStatusEnum.IN_CODA_JMS_INDICE_AIP_DA_ELAB.name());
+                                ElencoEnums.ElencoStatusEnum.IN_CODA_JMS_INDICE_AIP_DA_ELAB.name(),
+                                useKafka);
                         totMessiInCoda++; // Incrementa il contatore che non deve superare il numero
                         // massimo configurato
                         // su DB
                         almenoUnaUd = true;
                     } else {
-                        LOG.info(JOB_NAME + " - struttura id " + idStruttura + ": processate "
-                                + totMessiInCoda + " unità documentarie dei "
-                                + elenchiPerAip.size()
-                                + " elenchi trovati da processare con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB");
+                        LOG.info(LOG_UD_PROCESSATE, JOB_NAME, idStruttura, totMessiInCoda,
+                                elenchiPerAip.size());
                         return totMessiInCoda;
                     }
                 }
@@ -176,15 +197,14 @@ public class CodaIndiciAipUdDaElabEjb {
                     }
                 }
             } else {
-                LOG.info(JOB_NAME + " - struttura id " + idStruttura + ": processate "
-                        + totMessiInCoda + " unità documentarie dei " + elenchiPerAip.size()
-                        + " elenchi trovati da processare con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB");
+                LOG.info(LOG_UD_PROCESSATE, JOB_NAME, idStruttura, totMessiInCoda,
+                        elenchiPerAip.size());
                 return totMessiInCoda;
             }
         }
         LOG.info(
-                JOB_NAME + " - struttura id " + idStruttura + ": processati " + elenchiPerAip.size()
-                        + " elenchi con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB");
+                "{} - struttura id {}: processati {} elenchi con stato VALIDATO o IN_CODA_JMS_INDICE_AIP_DA_ELAB",
+                JOB_NAME, idStruttura, elenchiPerAip.size());
         return totMessiInCoda;
     }
 
@@ -253,7 +273,8 @@ public class CodaIndiciAipUdDaElabEjb {
     // end MEV#26288
 
     @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-    public void elaboraUdPerLeFasi(long idUd, ElvElencoVersDaElab elencoDaElab, String stato) {
+    public void elaboraUdPerLeFasi(long idUd, ElvElencoVersDaElab elencoDaElab, String stato,
+            boolean useKafka) {
         // TODO: verificare campo per timestamp di assunzione dello stato (anche in ELV_ELENCO_VERS)
         // TODO: verificare Lock su ud
         // Mette in lock l'UD e la rilascerà al termine di questo metodo.
@@ -275,24 +296,54 @@ public class CodaIndiciAipUdDaElabEjb {
         evHelper.aggiornaStatoUpdInElenco(idUd, elencoDaElab.getElvElencoVer().getIdElencoVers(),
                 stato, systemDate, null, null);
         // METTO IN CODA l'ud
-        TextMessage textMessage = null;
         long idElencoDaElab = elencoDaElab.getIdElencoVersDaElab();
+        long idElencoVers = elencoDaElab.getElvElencoVer().getIdElencoVers();
+        if (useKafka) {
+            inviaMessaggioOutboxPattern(idUd, idElencoDaElab, idElencoVers, stato);
+        } else {
+            inviaMessaggio(idUd, idElencoDaElab, idElencoVers, stato);
+        }
+    }
+
+    /**
+     * Outbox Pattern: l'evento viene registrato su ARO_OUTBOX_EVENT nella stessa transazione che
+     * aggiorna lo stato dell'ud nell'elenco; la pubblicazione sul topic Kafka è demandata al JDBC
+     * Source Connector.
+     */
+    private void inviaMessaggioOutboxPattern(long idUd, long idElencoDaElab, long idElencoVers,
+            String stato) {
+        try {
+            AroOutboxEvent outboxEvent = new AroOutboxEvent();
+            outboxEvent.setAggregateType(OutboxConstants.AGGREGATE_TYPE_INDICI_AIP_UD_DA_ELAB);
+            outboxEvent.setAggregateId(String.valueOf(idUd));
+            outboxEvent.setType(OutboxConstants.TYPE_CODA_INDICI_AIP_UD_DA_ELAB);
+            outboxEvent.setPayload(OBJECT_MAPPER.writeValueAsString(
+                    new PayloadCodaIndiciAipUdDaElab(idElencoDaElab, idUd, stato)));
+            entityManager.persist(outboxEvent);
+            LOG.debug("Evento outbox registrato per l'ud {} dell'elenco {}", idUd, idElencoVers);
+        } catch (JsonProcessingException ex) {
+            throw new EJBException("ERRORE nella registrazione dell'evento outbox per l'ud " + idUd
+                    + " dell'elenco " + idElencoVers, ex);
+        }
+    }
+
+    private void inviaMessaggio(long idUd, long idElencoDaElab, long idElencoVers, String stato) {
+        TextMessage textMessage = null;
         try (Connection connection = connectionFactory.createConnection();
                 Session session = connection.createSession(true, Session.AUTO_ACKNOWLEDGE);
                 MessageProducer messageProducer = session.createProducer(queue);) {
-            LOG.debug(String.format("Creo la connessione alla coda per l'ud %s dell'elenco %s",
-                    idUd, elencoDaElab.getElvElencoVer().getIdElencoVers()));
+            LOG.debug("Creo la connessione alla coda per l'ud {} dell'elenco {}", idUd,
+                    idElencoVers);
             textMessage = session.createTextMessage();
             textMessage.setStringProperty("tipoPayload", "CodaIndiciAIPUDDaElab");
             textMessage.setStringProperty("statoElencoUd", stato);
             textMessage.setText(
                     String.format("%s,%s", String.valueOf(idElencoDaElab), String.valueOf(idUd)));
             messageProducer.send(textMessage);
-            LOG.debug(String.format("Messaggio inviato per l'ud %s dell'elenco %s", idUd,
-                    elencoDaElab.getElvElencoVer().getIdElencoVers()));
+            LOG.debug("Messaggio inviato per l'ud {} dell'elenco {}", idUd, idElencoVers);
         } catch (JMSException ex) {
             throw new EJBException("ERRORE nell'invio del messaggio per l'ud " + idUd
-                    + " dell'elenco " + elencoDaElab.getElvElencoVer().getIdElencoVers(), ex);
+                    + " dell'elenco " + idElencoVers, ex);
         }
     }
 
